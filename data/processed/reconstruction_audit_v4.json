@@ -1,0 +1,14 @@
+{
+  "total_sections": 777,
+  "sections_trimmed": 650,
+  "leading_trims": 573,
+  "trailing_trims": 169,
+  "before_duplicate_groups": 105,
+  "before_sections_in_duplicates": 230,
+  "after_duplicate_groups": 0,
+  "after_sections_in_duplicates": 0,
+  "total_chars_before": 1968580,
+  "total_chars_after": 1339666,
+  "total_sibling_chars_removed": 628914,
+  "remaining_duplicate_titles": []
+}

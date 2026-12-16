@@ -1,0 +1,75 @@
+# Python environments and bytecode
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node and frontend build artifacts
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+build/
+*.tsbuildinfo
+.vite/
+
+# Deployment and local environment secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+backend/.env
+.vercel/
+frontend/.vercel/
+
+# Dynamic runtime uploads
+data/uploads/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Model weights and checkpoints
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+models/
+checkpoints/
+
+# Credentials and secrets
+*.pem
+*.key
+secrets/
+credentials/
+
+# Logs and temporary files
+*.log
+*.tmp
+logs/
+
+
+# Colab training bundles (archive copies)
+colab_bundle/*.zip
+
+# Old backup datasets
+data/datasets/backup_v1/
+data/datasets/backup_v2/
+
+# Raw reference document
+data/raw/dive_into_deep_learning.pdf
+
+# Generated retrieval indexes
+data/faiss/*
+!data/faiss/.gitkeep
+
+data/chunks/*
+!data/chunks/.gitkeep

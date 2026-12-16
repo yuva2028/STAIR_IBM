@@ -1,0 +1,20 @@
+{
+  "total_questions": 738,
+  "embedding_backend": "transformers:sentence-transformers/all-MiniLM-L6-v2",
+  "vector_index_backend": "numpy-cosine",
+  "flat_rag": {
+    "total_chunks": 1039,
+    "page_hit_at_1_pct": 20.46,
+    "page_hit_at_5_pct": 42.01,
+    "mean_faithfulness_proxy": 1.0,
+    "mean_latency_ms": 4.87
+  },
+  "stair_hybrid": {
+    "section_top1_pct": 69.11,
+    "section_top5_pct": 89.43,
+    "section_top20_pct": 97.7,
+    "page_hit_at_1_pct": 70.87,
+    "mean_faithfulness_proxy": 1.0,
+    "mean_latency_ms": 8.87
+  }
+}

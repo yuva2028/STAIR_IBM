@@ -1,0 +1,79 @@
+# ============================================================
+# STAIR — Global Configuration
+# Modify values here; never hard-code paths in source files.
+# ============================================================
+
+project:
+  name: STAIR
+  version: "0.1.0"
+  description: >
+    Structure-Aware Information Retriever — a college mini-project
+    comparing STAIR vs. traditional RAG for textbook QA.
+
+# ── Paths ────────────────────────────────────────────────────
+paths:
+  data_raw:        data/raw/          # uploaded PDFs land here
+  data_processed:  data/processed/    # extracted text, ToC JSON
+  data_chunks:     data/chunks/       # RAG text chunks (jsonl)
+  data_structures: data/structures/   # STAIR hierarchy JSON
+  models:          models/            # fine-tuned checkpoints
+  faiss_index:     data/faiss/        # FAISS index files
+  results:         results/           # evaluation outputs
+  logs:            logs/
+
+# ── PDF Extraction ───────────────────────────────────────────
+pdf:
+  toc_max_depth: 4           # how deep to parse the ToC tree
+  min_section_chars: 100     # skip sections shorter than this
+  page_margin_top: 50        # px to trim headers
+  page_margin_bottom: 50     # px to trim footers
+
+# ── RAG Pipeline ─────────────────────────────────────────────
+rag:
+  chunk_size: 512            # tokens per chunk
+  chunk_overlap: 64          # overlap between adjacent chunks
+  embedding_model: "all-MiniLM-L6-v2"
+  top_k: 5                   # number of chunks to retrieve
+  faiss_metric: "cosine"     # cosine | l2
+
+# ── STAIR Pipeline ───────────────────────────────────────────
+stair:
+  retriever_model_name: "Qwen/Qwen2.5-0.5B-Instruct"
+  retriever_checkpoint: ""   # path to fine-tuned checkpoint (empty = base)
+  embedding_model: "all-MiniLM-L6-v2"
+  top_k_sections: 3          # leaf sections to retrieve
+  bm25_weight: 0.4           # hybrid retrieval: BM25 weight
+  dense_weight: 0.6          # hybrid retrieval: dense embed weight
+
+# ── LLM (Ollama) ─────────────────────────────────────────────
+llm:
+  provider: "ollama"
+  model: "qwen2.5:0.5b"      # local Ollama model tag
+  base_url: "http://localhost:11434"
+  max_new_tokens: 512
+  temperature: 0.1
+  top_p: 0.9
+
+# ── Fine-Tuning (LoRA / PEFT) ────────────────────────────────
+finetune:
+  base_model: "Qwen/Qwen2.5-0.5B-Instruct"
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules: ["q_proj", "v_proj"]
+  num_train_epochs: 3
+  learning_rate: 2.0e-4
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  warmup_ratio: 0.03
+  output_dir: "models/stair-retriever"
+
+# ── Evaluation ───────────────────────────────────────────────
+evaluation:
+  metrics:
+    - faithfulness
+    - answer_relevancy
+    - context_precision
+    - context_recall
+  ragas_llm: "ollama/qwen2.5:0.5b"   # used by RAGAS judges
+  results_csv: "results/evaluation_results.csv"

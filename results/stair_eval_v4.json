@@ -1,0 +1,22 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct + LoRA V4 (r=16, alpha=32, 3 epochs)",
+  "dataset": "data/datasets/v4/stair_v4_test.json",
+  "test_samples": 496,
+  "bm25_top1_accuracy": 0.631,
+  "stair_v4_recall_at_1": 0.5302,
+  "stair_v4_valid_leaf_rate": 1.0,
+  "raw_correct": 263,
+  "mean_latency_sec": 0.537,
+  "checkpoint_progression": [
+    { "evaluated": 50, "recall_at_1_pct": 78.0, "valid_leaf_pct": 100.0 },
+    { "evaluated": 100, "recall_at_1_pct": 64.0, "valid_leaf_pct": 100.0 },
+    { "evaluated": 150, "recall_at_1_pct": 58.0, "valid_leaf_pct": 100.0 },
+    { "evaluated": 200, "recall_at_1_pct": 57.5, "valid_leaf_pct": 100.0 },
+    { "evaluated": 250, "recall_at_1_pct": 54.4, "valid_leaf_pct": 100.0 },
+    { "evaluated": 300, "recall_at_1_pct": 54.67, "valid_leaf_pct": 100.0 },
+    { "evaluated": 350, "recall_at_1_pct": 55.71, "valid_leaf_pct": 100.0 },
+    { "evaluated": 400, "recall_at_1_pct": 54.5, "valid_leaf_pct": 100.0 },
+    { "evaluated": 450, "recall_at_1_pct": 53.33, "valid_leaf_pct": 100.0 },
+    { "evaluated": 496, "recall_at_1_pct": 53.02, "valid_leaf_pct": 100.0 }
+  ]
+}

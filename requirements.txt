@@ -1,0 +1,56 @@
+# ============================================================
+# STAIR — Structure-Aware Information Retriever
+# Requirements File
+# Python 3.12
+# ============================================================
+
+# ── Frontend ─────────────────────────────────────────────────
+streamlit>=1.40.0
+
+# ── PDF Processing ───────────────────────────────────────────
+# pypdf is the PRIMARY backend: pure Python, no native extensions,
+# compatible with all OS Application Control policies.
+pypdf>=3.17.0
+
+# PyMuPDF is OPTIONAL: used automatically when importable for higher
+# quality text layout. Comment out or remove on systems where Windows
+# Smart App Control / WDAC blocks native .pyd extensions.
+# pymupdf>=1.24.0           # optional — requires permitted .pyd extension
+
+# ── Embeddings ───────────────────────────────────────────────
+sentence-transformers>=3.3.0
+
+# ── Vector Database ──────────────────────────────────────────
+faiss-cpu>=1.16.0
+
+# ── Keyword Retrieval ────────────────────────────────────────
+rank-bm25>=0.2.2
+
+# ── Deep Learning / Fine-Tuning ──────────────────────────────
+torch>=2.4.0
+transformers>=4.46.0
+peft>=0.13.0
+datasets>=3.1.0
+accelerate>=1.1.0
+
+# ── LLM Client (Ollama local) ────────────────────────────────
+ollama>=0.4.0
+
+# ── Evaluation ───────────────────────────────────────────────
+ragas>=0.2.6
+pandas>=2.2.0
+
+# ── Visualisation ────────────────────────────────────────────
+matplotlib>=3.9.0
+seaborn>=0.13.0
+
+# ── Utilities ────────────────────────────────────────────────
+numpy>=1.26.0
+tqdm>=4.67.0
+pyyaml>=6.0.2
+python-dotenv>=1.0.0
+loguru>=0.7.2
+
+# ── Testing ──────────────────────────────────────────────────
+pytest>=8.3.0
+pytest-cov>=6.0.0
