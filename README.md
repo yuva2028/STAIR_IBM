@@ -4,7 +4,7 @@
 
 - **Live Web App (Vercel):** [https://stair-v4-frontend.vercel.app](https://stair-v4-frontend.vercel.app)
 - **Live API (Railway):** [https://web-production-9830f03f.up.railway.app/api/health](https://web-production-9830f03f.up.railway.app/api/health)
-- **GitHub Repository:** [https://github.com/yuva2028/STAIR-V4-Deployment.](https://github.com/yuva2028/STAIR-V4-Deployment.)
+- **GitHub Repository:** [https://github.com/yuva2028/STAIR_IBM](https://github.com/yuva2028/STAIR_IBM)
 
 STAIR replaces arbitrary flat fixed-size chunking with **hierarchical ToC leaf-section retrieval** over *Dive into Deep Learning* (`1,017` PDF pages, `1,037` ToC nodes, `777` alias-indexed leaf sections) — and supports uploading any custom PDF textbook or paper directly in the browser.
 
