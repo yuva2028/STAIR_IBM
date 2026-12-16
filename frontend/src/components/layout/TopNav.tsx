@@ -400,7 +400,7 @@ export function TopNav({ activePage, onNavigate, onOpenMobileMenu }: TopNavProps
               <div className="mt-2.5 space-y-1.5 text-xs text-[#94A3B8]">
                 <div className="flex justify-between">
                   <span>Environment</span>
-                  <span className="font-mono text-[#F8FAFC]">Google Colab · T4</span>
+                  <span className="font-mono text-[#F8FAFC]">Railway · Self-Hosted</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Corpus</span>

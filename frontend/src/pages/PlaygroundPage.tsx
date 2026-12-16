@@ -192,7 +192,9 @@ export function PlaygroundPage({ onNavigate, autoQuery }: PlaygroundPageProps) {
   const handleCopyResult = async () => {
     if (!result) return;
     const modeLabel =
-      result.mode === 'live'
+      result.mode === 'server'
+        ? 'LIVE SERVER MODE'
+        : result.mode === 'live'
         ? 'LIVE COLAB MODE'
         : result.mode === 'mock'
         ? 'MOCK BACKEND MODE'
@@ -567,7 +569,9 @@ export function PlaygroundPage({ onNavigate, autoQuery }: PlaygroundPageProps) {
                   </div>
                   <div>
                     <p className="text-sm font-bold text-[#F8FAFC]">
-                      {settings.apiMode === 'live'
+                      {settings.apiMode === 'server'
+                        ? 'Running Live Server Hybrid Retrieval & Grounded Answer...'
+                        : settings.apiMode === 'live'
                         ? 'Running Live Qwen2.5-0.5B + LoRA Inference on Colab...'
                         : 'Running Structure-Aware Retrieval...'}
                     </p>
@@ -578,7 +582,7 @@ export function PlaygroundPage({ onNavigate, autoQuery }: PlaygroundPageProps) {
                 </div>
                 <DemoBadge
                   label={modeBadge.label}
-                  variant={settings.apiMode === 'live' ? 'live' : 'demo'}
+                  variant={settings.apiMode === 'live' || settings.apiMode === 'server' ? 'live' : 'demo'}
                 />
               </div>
 
@@ -758,6 +762,29 @@ export function PlaygroundPage({ onNavigate, autoQuery }: PlaygroundPageProps) {
                 </div>
               ) : (
                 <>
+                  {/* Grounded Answer Synthesis (Primary Answer First) */}
+                  {result.groundedAnswer && (
+                    <div className="mt-5 rounded-2xl border border-[#22D3EE]/35 bg-gradient-to-br from-[#22D3EE]/[0.11] via-[#0D1222] to-[#8B5CF6]/[0.10] p-5 shadow-glow-accent">
+                      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <Sparkles className="h-4 w-4 text-[#22D3EE]" />
+                          <span className="text-xs font-bold uppercase tracking-wider text-[#67E8F9]">
+                            Direct Grounded Answer with Page Citation
+                          </span>
+                        </div>
+                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                          {result.groundedAnswer.generationMode} · Grounding {(result.groundedAnswer.faithfulnessProxy * 100).toFixed(0)}%
+                        </span>
+                      </div>
+                      <p className="text-sm leading-relaxed text-[#F8FAFC] sm:text-[15px]">
+                        {result.groundedAnswer.answer}
+                      </p>
+                      <p className="mt-2.5 font-mono text-[11px] text-[#94A3B8]">
+                        {result.groundedAnswer.citation}
+                      </p>
+                    </div>
+                  )}
+
                   {/* Structured Prediction Details */}
                   <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
@@ -814,29 +841,6 @@ export function PlaygroundPage({ onNavigate, autoQuery }: PlaygroundPageProps) {
                   {result.rawModelOutput && (
                     <div className="mt-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2 font-mono text-[11px] text-[#94A3B8]">
                       Raw Model Output: <span className="text-[#CBD5E1]">{result.rawModelOutput}</span>
-                    </div>
-                  )}
-
-                  {/* Grounded Answer Synthesis */}
-                  {result.groundedAnswer && (
-                    <div className="mt-5 rounded-2xl border border-[#22D3EE]/30 bg-gradient-to-br from-[#22D3EE]/[0.08] via-[#0D1222] to-[#8B5CF6]/[0.08] p-5">
-                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <Sparkles className="h-4 w-4 text-[#22D3EE]" />
-                          <span className="text-xs font-bold uppercase tracking-wider text-[#67E8F9]">
-                            Grounded Answer with Page Citation
-                          </span>
-                        </div>
-                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-                          {result.groundedAnswer.generationMode} · Grounding {(result.groundedAnswer.faithfulnessProxy * 100).toFixed(0)}%
-                        </span>
-                      </div>
-                      <p className="text-sm leading-relaxed text-[#F8FAFC]">
-                        {result.groundedAnswer.answer}
-                      </p>
-                      <p className="mt-2 font-mono text-[11px] text-[#94A3B8]">
-                        {result.groundedAnswer.citation}
-                      </p>
                     </div>
                   )}
 
@@ -1015,14 +1019,20 @@ export function PlaygroundPage({ onNavigate, autoQuery }: PlaygroundPageProps) {
                     <span className="truncate">{item.predictedSection}</span>
                     <span
                       className={`shrink-0 font-mono text-[10px] ${
-                        item.mode === 'live'
+                        item.mode === 'server' || item.mode === 'live'
                           ? 'text-emerald-300'
                           : item.mode === 'mock'
                           ? 'text-[#C4B5FD]'
                           : 'text-amber-300'
                       }`}
                     >
-                      {item.mode === 'live' ? 'Live' : item.mode === 'mock' ? 'Mock' : 'Demo'}
+                      {item.mode === 'server'
+                        ? 'Server'
+                        : item.mode === 'live'
+                        ? 'Colab'
+                        : item.mode === 'mock'
+                        ? 'Mock'
+                        : 'Demo'}
                     </span>
                   </div>
                 </button>

@@ -135,6 +135,11 @@ class GroundedAnswerGenerator:
         if len(clean_body) >= 80:
             clean = clean_body
 
+        # Remove page-continuation artifacts and inline code cells
+        clean = re.sub(r"\(?\s*continue[sd]?\s*(?:on|from)\s*(?:next|previous)\s*page\s*\)?", " ", clean, flags=re.I)
+        clean = re.sub(r"#@save\b.*?(?=\b\d+\.\d+|\bSummary\b|\bExercises\b|$)", " ", clean)
+        clean = re.sub(r"\s+", " ", clean).strip()
+
         q_toks = {
             t for t in re.findall(r"[a-z0-9]+", question.lower())
             if len(t) >= 3 and t not in {
@@ -152,9 +157,9 @@ class GroundedAnswerGenerator:
             overlap = float(len(q_toks & s_toks))
             alpha_chars = sum(c.isalpha() for c in sent)
             alpha_ratio = alpha_chars / max(1, len(sent))
-            # Prefer readable prose sentences over equation fragments or exercise prompts
-            if alpha_ratio < 0.5:
-                overlap -= 1.0
+            # Prefer readable prose sentences over equation, code, or exercise fragments
+            if alpha_ratio < 0.55 or any(tok in sent for tok in ("def ", "class ", "import ", "nn.Block", "self.")):
+                overlap -= 2.0
             if idx < 4:
                 overlap += 0.25  # slight tie-breaker toward introductory definitions
             scored.append((overlap, -idx, sent))
