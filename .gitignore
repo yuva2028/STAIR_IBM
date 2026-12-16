@@ -31,9 +31,10 @@ frontend/.vercel/
 # Dynamic runtime uploads
 data/uploads/
 
-# OS metadata
+# OS & Office metadata / lock files
 .DS_Store
 Thumbs.db
+~$*
 
 # Model weights and checkpoints
 *.safetensors
