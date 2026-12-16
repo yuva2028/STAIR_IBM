@@ -102,13 +102,13 @@ Examiner 2: \underline{\hspace{8cm}}
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 
-Learners studying comprehensive engineering textbooks frequently struggle to pinpoint exact passages when relying on conventional keyword lookup or fixed-window vector databases. When a 1,017-page reference book is sliced mechanically into 512-word segments, mathematical proofs are torn mid-derivation, headings become detached from explanations, and neighbouring subsections occupying the same PDF page merge into ambiguous text blocks. In our empirical audit of "Dive into Deep Learning," naive page-span extraction produced 105 identical duplicate groups spanning 230 of the book's 777 terminal subsections.
+Students reading dense machine-learning and systems textbooks rarely search by copying an author's exact subheading. Instead, they type half-remembered mathematical terms, conceptual questions, or implementation clues. Conventional retrieval-augmented pipelines cut PDFs into arbitrary 512-word chunks, which splits derivations across boundaries and drops structural context. An inspection of the 1,017-page reference book Dive into Deep Learning exposed an even sharper extraction failure: whenever consecutive subsections shared a printed page, naive page-range extraction duplicated full page text across neighbours, forming 105 duplicate clusters covering 230 of the 777 terminal subsections.
 
-This mini project introduces STAIR (Structure-Aware Intelligent Retrieval), a self-hosted web platform that organises retrieval strictly around a book's native Table-of-Contents (ToC) hierarchy rather than arbitrary word counts. Using an automated boundary reconstructor, STAIR isolates 777 leaf sections across 1,037 hierarchy nodes, trimming 650 contaminated sections and stripping 628,914 leaked sibling characters until zero duplicate groups remain. Each verified leaf section receives a collision-free two-character identifier (AA through ZZ) and is indexed using both weighted BM25Okapi lexical statistics and 384-dimensional semantic vectors fused via Reciprocal Rank Fusion (RRF, smoothing constant k = 60).
+To solve this structural corruption, we designed and engineered STAIR (Structure-Aware Intelligent Retrieval), a cloud-hosted search and grounded answering application built directly over verified Table-of-Contents leaves. Starting from 1,037 hierarchy nodes, our boundary reconstructor scans shared page buffers to prune sibling leakage across 650 sections, discarding 628,914 stray characters and bringing duplicate clusters down from 105 to zero. Each cleaned leaf receives a two-letter alias (AA through ZZ) and enters a dual index combining field-weighted BM25Okapi lexical scoring with 384-dimensional dense vector representations merged through Reciprocal Rank Fusion (smoothing parameter k = 60).
 
-Experimental evaluation over 738 held-out V5 benchmark questions confirms that structure-aware Hybrid RRF attains 69.11\% Section Top-1 accuracy, 89.43\% Top-5 accuracy, 97.70\% Top-20 candidate recall, and 70.87\% Page Hit@1 at 8.87 ms mean query time---exceeding a Flat 512-word Dense RAG baseline (20.46\% Page Hit@1) by more than fifty percentage points. Parallel LoRA fine-tuning of Qwen2.5-0.5B-Instruct (rank 16, alpha 32) over Top-20 structural shortlists lifted Recall@1 from 2.70\% (V3) to 53.02\% (V4) with 100.00\% valid leaf compliance.
+Benchmarked against 738 title-balanced test questions in our V5 suite, the fused lexical-semantic retriever reaches 69.11\% Section Top-1 accuracy, 89.43\% Top-5 accuracy, 97.70\% Top-20 shortlist recall, and 70.87\% Page Hit@1 within an 8.87 ms mean per-query footprint---surpassing a 1,039-chunk Flat 512-word Dense RAG baseline (20.46\% Page Hit@1) by more than fifty percentage points. Parallel offline fine-tuning of Qwen2.5-0.5B-Instruct using LoRA adapters over boundary-cleaned Top-20 candidate lists lifted Recall@1 from 2.70\% (V3) to 53.02\% (V4) with 100.00\% valid alias compliance.
 
-To ensure uninterrupted classroom and presentation availability without external notebook tunnels, the completed application pairs a React/TypeScript dashboard on Vercel with a FastAPI retrieval and extractive grounding server on Railway. Users can query the 777-section canonical textbook or upload any custom PDF document and inspect verifiable, page-cited grounded answers directly inside the browser.
+In production, STAIR eliminates reliance on temporary notebook tunnels by pairing a React and TypeScript interface hosted on Vercel with a self-hosted FastAPI inference engine on Railway. Visitors can query the canonical 777-section textbook or upload custom PDF documents up to 50 MB and inspect concise, page-cited answers alongside live baseline comparisons.
 
 % ----- Declaration -----
 \chapter*{Declaration}
@@ -163,95 +163,95 @@ We also acknowledge the faculty reviewers of the CSE department, the authors of 
 \setcounter{page}{1}
 
 \chapter{Introduction}
-\section{Background}
-Digital textbooks and long-form engineering references organise domain knowledge as nested trees of chapters, sections, and terminal subsections. When a student studies machine learning or systems engineering, queries rarely match the author's exact section titles; instead, students type conceptual questions, mathematical symbols, or partial algorithm descriptions. Standard search tools struggle under this mismatch: pure keyword engines miss paraphrased queries, while off-the-shelf Retrieval-Augmented Generation (RAG) chunkers split text mechanically every 512 words without consulting the Table of Contents (ToC).
+\section{Context and Core Challenge}
+Technical textbooks and graduate-level engineering manuals store knowledge in multi-level topic trees spanning parts, numbered chapters, sections, and terminal subsections. When learners revise difficult material before an examination or debug a neural architecture, they rarely formulate queries by copying an exact heading string verbatim. Instead, readers ask conceptual why-questions, enter mathematical notation fragments, or recall partial implementation logic. Mainstream search pipelines mishandle this usage pattern from two directions: exact-word matchers penalise paraphrased queries, while standard vector databases slice PDF streams into mechanical 512-word chunks that discard chapter ancestry altogether.
 
-Breaking a technical book along arbitrary word boundaries introduces severe structural damage. Proofs get severed across adjacent chunks, code examples lose their explanatory prose, and multiple short subsections printed on the same PDF page collapse into identical context dumps. Our project, \textbf{STAIR (Structure-Aware Intelligent Retrieval)}, addresses this deficiency by treating verified ToC leaf sections as the atomic unit of indexing, retrieval, and citation over the 1,017-page textbook \textit{Dive into Deep Learning} (1,037 hierarchy nodes and 777 leaf sections) as well as user-uploaded PDFs.
+Arbitrary word-window splitting damages STEM prose in measurable ways. Derivations split across chunk edges separate assumptions from conclusions, code cells lose their accompanying intuition, and adjacent subsections printed on the same PDF page merge into noisy overlapping passages. In \textbf{STAIR (Structure-Aware Intelligent Retrieval)}, we resolve these flaws by making the verified Table-of-Contents leaf the atomic unit of storage, ranking, and citation across both the 1,017-page reference volume \textit{Dive into Deep Learning} (1,037 hierarchy nodes ending in 777 leaf sections) and user-supplied custom PDFs.
 
-\section{Motivation}
-Four practical bottlenecks observed during academic textbook exploration motivated the engineering of STAIR:
+\section{Practical Drivers Behind STAIR}
+Four recurring engineering observations guided our architectural choices from initial prototyping through production deployment:
 
 \begin{itemize}
-  \item \textbf{Eliminating Page-Collision Noise:} Auditing raw PDF extraction revealed 146 pages hosting multiple subsections, 101 of which emitted identical text across neighbouring leaves and generated 105 duplicate groups.
-  \item \textbf{Bridging Lexical and Conceptual Queries:} Algorithm names (such as LeNet or Xavier initialisation) benefit from exact term weighting, whereas title-free conceptual questions require dense semantic similarity.
-  \item \textbf{Verifiable Learning Citations:} Students need exact chapter paths, subsection titles, and PDF page spans rather than anonymous text snippets so they can verify derivations directly in the book.
-  \item \textbf{Zero-Colab Production Reliability:} Classroom demonstrations and daily study fail when web apps depend on ephemeral Google Colab tunnels; live retrieval must run directly inside a self-hosted cloud server.
+  \item \textbf{Resolving Multi-Section Page Collisions:} Inspecting raw page-span extraction uncovered 146 printed pages sharing multiple terminal subsections; 101 of those shared pages yielded identical text across siblings, generating 105 exact duplicate clusters.
+  \item \textbf{Balancing Exact Symbols with Paraphrased Intent:} Specific identifiers such as batch-normalisation update rules or LeNet stride choices respond strongly to BM25 weighting, whereas concept-first queries rely on semantic embeddings.
+  \item \textbf{Traceable Page-Level Attribution:} Independent learners need exact chapter trails, section aliases, and PDF page ranges rather than unverified generated paragraphs so every technical claim can be checked directly against the source page.
+  \item \textbf{Always-On Browser Hosting Without Colab Tunnels:} Live demonstrations fail whenever a React web client relies on sleeping Google Colab sessions or expired ngrok proxies; production querying must execute directly on a self-hosted backend API.
 \end{itemize}
-\section{Scope of the Project}
-The project encompasses the complete lifecycle from raw PDF parsing to cloud-hosted grounded answering: (1) extracting a 1,037-node ToC tree and assigning collision-free two-character aliases (\texttt{AA--ZZ}) to 777 leaf sections; (2) executing boundary-aware sibling trimming across all 777 leaves; (3) constructing balanced V4 (2,261 samples) and V5 (2,912 samples) evaluation benchmarks; (4) implementing Hybrid BM25Okapi + 384-dimensional dense Reciprocal Rank Fusion (\texttt{rrf\_k = 60}) alongside extractive grounded synthesis; (5) supporting live custom PDF uploads; and (6) deploying the React/Vite dashboard on Vercel and the FastAPI engine on Railway. Multi-user authentication and GPU-hosted live LoRA serving on free-tier CPU containers remain outside the runtime scope, though Colab LoRA proxy support is preserved as an optional mode.
+\section{Boundaries and System Coverage}
+Our engineering scope covers every stage from bookmark parsing to production cloud hosting: (a) extracting 1,037 outline nodes from PDF documents and assigning unique two-letter leaf codes (\texttt{AA--ZZ}) across 777 terminal subsections; (b) stripping leaked sibling text across shared pages via deterministic boundary reconstruction; (c) assembling title-balanced V4 (2,261 queries) and V5 (2,912 queries) benchmarks; (d) running weighted BM25Okapi plus 384-dimensional cosine Reciprocal Rank Fusion (\texttt{rrf\_k = 60}) alongside noise-filtered extractive answering; (e) ingesting custom PDFs uploaded through the browser up to 50 MB; and (f) operating the decoupled Vercel SPA alongside a Railway FastAPI server. Multi-tenant login workflows and GPU-backed LLM serving on free-tier CPU nodes remain deferred outside runtime defaults, although optional Colab proxy routing remains preserved in code.
 
-\section{Problem Statement}
-To engineer, benchmark, and deploy an autonomous web-based document retrieval and grounded answering platform that isolates multi-section PDF extraction boundaries with zero duplicate collisions, unifies lexical BM25 and semantic embeddings via Reciprocal Rank Fusion over Table-of-Contents leaf nodes, and delivers verifiable page-cited answers without external notebook dependencies.
+\section{Formal Problem Formulation}
+Our goal is to architect, evaluate, and ship a self-hosted web platform for structural textbook retrieval and grounded answering that purges duplicate multi-section page leaks at boundary level, combines lexical and dense similarity via scale-free Reciprocal Rank Fusion over verified ToC leaves, and returns traceable page-cited responses with zero dependency on external notebook runtimes.
 
-\section{Objectives}
+\section{Concrete Engineering Goals}
 \begin{itemize}
-  \item Construct an automated PDF-to-ToC ingestion pipeline parsing 1,017 pages into 1,037 hierarchical nodes and 777 alias-indexed leaf sections.
-  \item Eliminate shared-page sibling contamination via automated boundary reconstruction and separate XeTeX token normalisation.
-  \item Benchmark Hybrid BM25 + Dense RRF retrieval against Flat 512-word chunking, uncleaned baselines, and LoRA-adapted Qwen2.5-0.5B reranking.
-  \item Synthesise concise, source-grounded answers accompanied by explicit page citations and lexical faithfulness scores.
-  \item Ship a responsive Vercel + Railway production deployment supporting real-time queries and custom PDF uploads.
+  \item Implement a repeatable PDF parsing pipeline transforming 1,017 pages into a 1,037-node structural tree and 777 collision-free alias leaves.
+  \item Reduce duplicate clusters from 105 down to zero via automated sibling-boundary trimming and separate DP word restoration for XeTeX tokens.
+  \item Measure Hybrid BM25 + Dense RRF accuracy systematically against Flat 512-word chunking, uncleaned V3 extraction, and V4 Qwen2.5-0.5B LoRA selection.
+  \item Construct an extractive answer generator that filters headings and code clutter while scoring verbatim lexical faithfulness against the target leaf.
+  \item Deliver live zero-Colab querying and dynamic PDF uploads across production Vercel and Railway deployments.
 \end{itemize}
-\section{SDG Justification}
-STAIR directly advances \textbf{United Nations Sustainable Development Goal 4 (SDG 4) --- Quality Education} by making open-access technical literature searchable at concept and subsection precision. Rather than replacing textbooks or faculty mentorship, STAIR lowers navigation friction for independent learners and provides transparent page pointers back to primary educational material.
+\section{Alignment with SDG 4 (Quality Education)}
+By pairing fast semantic search with transparent page-number pointers into open-access technical textbooks, STAIR lowers the barrier to self-paced study in foundational machine learning courses (contributing toward \textbf{SDG 4: inclusive, equitable quality education}). Rather than fabricating ungrounded summaries, every returned answer directs students back to exact textbook derivations and exercises.
 
-\section{Organisation of the Report}
-The remainder of this report proceeds systematically: Chapter 2 critically reviews 17 foundational papers, tools, and benchmarks guiding STAIR's architecture; Chapter 3 formalises software, hardware, API, and non-functional specifications; Chapter 4 presents architectural tiers, module boundaries, and data flow; Chapter 5 details reconstruction, ranking, and testing algorithms; Chapter 6 analyses quantitative tables, live screenshots, and error modes; and Chapter 7 outlines conclusions and future extensions.
+\section{Chapter Structure Guide}
+Following this introduction, Chapter 2 synthesises insights across 17 academic papers and engineering frameworks; Chapter 3 formalises system dependencies, hardware profiles, API routes, and quality constraints; Chapter 4 walks through architectural tiers and end-to-end request routing; Chapter 5 explains our reconstruction, DP segmentation, RRF scoring, dataset splitting, and testing workflows; Chapter 6 interprets empirical tables, reconstruction case studies, and deployed UI screenshots; and Chapter 7 closes with real-world uses and planned upgrades.
 
 \chapter{Literature Survey}
-\section{Detailed Literature Review}
-\subsection{Canonical Textbook Corpus --- Dive into Deep Learning [1]}
-Zhang et al. authored Dive into Deep Learning as an open-access, 1,017-page deep learning curriculum spanning 24 chapters, mathematical derivations, and executable code listings. Its rich embedded PDF outline (1,037 hierarchy nodes and 777 terminal subsections) makes it a demanding testbed because numerous short subsections share pages, exposing structural weaknesses in flat document splitters.
+\section{Review of Related Studies and Frameworks}
+\subsection{Layout Complexity and Shared Pages in Technical Books}
+Open technical curricula such as Dive into Deep Learning [1] interleave mathematical proofs, architectural prose, figure captions, and executable code snippets across more than a thousand pages. Although its PDF bookmark tree neatly enumerates 1,037 hierarchical entries ending in 777 leaf sections, compact subsections routinely begin mid-page. Auditing raw pypdf extraction revealed 146 pages shared by multiple leaves, showing that structural bookmark alignment alone fails unless sibling text boundaries are trimmed before indexing.
 
-\subsection{Classical Information Retrieval Foundations [2]}
-Manning, Raghavan, and Schütze established the theoretical underpinnings of inverted indices, tokenisation, term weighting, and ranked evaluation metrics such as Recall@k and Mean Reciprocal Rank. While their framework demonstrates how document statistics govern precision, classical inverted indices treat documents as flat bags of words and ignore hierarchical section boundaries unless the indexing pipeline preserves them explicitly.
+\subsection{Inverted-Index Retrieval Without Structural Hierarchies}
+Standard information retrieval textbooks [2] establish how inverted postings lists, document-frequency scaling, and rank metrics such as Recall@k govern search behaviour. Classic bag-of-words indices, however, treat each indexed record as an isolated flat document. When chapter and parent-section paths are discarded or contaminated by neighbouring text, lexical ranking confuses closely named topics such as general layer introductions versus dedicated equations.
 
-\subsection{Probabilistic Lexical Ranking via Okapi BM25 [3]}
-Robertson and Zaragoza formulated BM25 to address term-frequency saturation and document-length bias in ad-hoc search. In technical literature, BM25 excels whenever a reader searches using exact symbol names, layer titles, or algorithm identifiers; however, when a student paraphrases an idea without using the author's exact vocabulary, purely lexical scoring ranks the true section poorly.
+\subsection{Term-Frequency Saturation Under Probabilistic Lexical Scoring}
+The Okapi BM25 formulation [3] moderates raw word counts through tunable term saturation and length normalisation. Across engineering domains, BM25 reacts sharply to distinctive symbol names, named architectures like ResNet, and initialisation rules like Xavier. Yet when a learner paraphrases a mechanism in everyday language without naming the subsection title, pure keyword matching drops the target section out of top results.
 
-\subsection{Siamese Transformer Sentence Embeddings [4]}
-Reimers and Gurevych introduced Sentence-BERT, demonstrating that twin-network pooling produces fixed-length semantic vectors suitable for fast cosine comparison in place of expensive cross-encoder inference. STAIR leverages this architecture so conceptual queries lacking exact title keywords still align closely with relevant textbook sections.
+\subsection{Siamese Transformer Encoders for Cosine Matching}
+Bi-encoder sentence transformers [4] map full text spans into fixed-width vectors so semantic proximity can be scored via dot products rather than quadratic cross-attention. Using twin encoders keeps online query encoding fast enough for interactive web applications while enabling paraphrased conceptual queries to align with relevant textbook prose.
 
-\subsection{Dense Passage Retrieval for Open-Domain Questions [5]}
-Karpukhin et al. proved that dual-encoder dense retrieval can outperform pure BM25 on open-domain question sets by capturing semantic equivalence across paraphrases. Nevertheless, dense retrieval alone often retrieves topically adjacent background paragraphs while missing exact algorithmic definitions, motivating a combined lexical-semantic ranking strategy.
+\subsection{Dual-Encoder Dense Retrieval Trade-Offs on Paraphrases}
+Dense Passage Retrieval studies [5] showed that learned bi-encoders recover conceptual paraphrases missed by lexical token overlap. At the same time, fixed-size dense passages frequently elevate broad background paragraphs over concise mathematical definitions, demonstrating why dense vectors perform strongest when constrained by clean section boundaries.
 
-\subsection{Reciprocal Rank Fusion Across Heterogeneous Scorers [6]}
-Cormack, Clarke, and Buettcher showed that summing reciprocal rank weights 1 / (k + r) reliably outperforms individual rankers and score-normalisation heuristics. Because unbounded BM25 scores and bounded cosine similarities cannot be added directly without calibration drift, STAIR adopts RRF with k = 60 to merge lexical and semantic lists cleanly.
+\subsection{Scale-Invariant Merging via Reciprocal Rank Fusion}
+Reciprocal Rank Fusion [6] combines ranked candidate lists solely through reciprocal rank positions 1 / (k + r), avoiding fragile min-max calibration across incompatible score distributions. Because BM25 scores vary widely with query length whereas cosine similarities stay bounded in [-1, 1], applying RRF with k = 60 lets STAIR balance exact term hits and semantic similarity reliably.
 
-\subsection{Retrieval-Augmented Generation for Knowledge Tasks [7]}
-Lewis et al. paired non-parametric dense document indices with neural sequence decoders to ground generated outputs in external evidence. Crucially, their analysis demonstrated that retrieval errors propagate directly into hallucinated or off-topic answers, underscoring STAIR's emphasis on cleaning section boundaries prior to answer synthesis.
+\subsection{Error Propagation in Retrieval-Augmented Question Answering}
+Retrieval-augmented architectures [7] connect non-parametric text indices with answer generators so claims remain traceable to external knowledge. A key empirical takeaway from RAG literature is that flawed chunk retrieval caps downstream answer fidelity; if an index returns leaked sibling paragraphs, answer synthesis either misses the answer or cites misleading pages.
 
-\subsection{Zero-Shot Generalisation Findings in BEIR [8]}
-Thakur et al. benchmarked lexical, sparse, and dense neural retrievers across diverse domains in BEIR, observing that dense encoders frequently lose to BM25 on specialised out-of-domain terminology. This finding directly explains why STAIR retains weighted BM25 alongside semantic embeddings rather than replacing lexical search entirely.
+\subsection{Out-of-Domain Lexical Advantage Observed in BEIR}
+Zero-shot IR evaluations in the BEIR suite [8] established that well-tuned BM25 frequently matches or beats standalone dense encoders on specialised technical terminology. This observation directly shaped STAIR's decision to keep multi-field BM25 alongside 384-dimensional embeddings rather than migrating exclusively to a single dense vector store.
 
-\subsection{Low-Rank Adaptation (LoRA) for Compact Rerankers [9]}
-Hu et al. proposed freezing pre-trained transformer weights while injecting trainable low-rank update matrices into attention projections. In STAIR V3 and V4, LoRA enabled fine-tuning a lightweight 0.5B-parameter model on a single 16 GB T4 GPU using only a fraction of full-model memory.
+\subsection{Memory-Efficient Fine-Tuning via Low-Rank Adaptation}
+Low-Rank Adaptation [9] freezes base transformer parameters and learns compact low-rank residual matrices inside attention blocks. For STAIR's offline reranking experiments, LoRA kept Qwen2.5-0.5B adaptation within a single 16 GB Colab T4 GPU while adapting output tokens cleanly to our two-character alias schema.
 
-\subsection{Compact Instruction Models --- Qwen2.5-0.5B-Instruct [10]}
-The Qwen2.5 family provides strong instruction-following capability at the 0.5-billion-parameter scale, making rapid shortlist selection feasible under tight latency budgets. STAIR tested both zero-shot (1.80\% valid leaf compliance) and LoRA-adapted variants (100.00\% valid leaf compliance), showing that structured alias prompting requires task-specific adaptation.
+\subsection{Sub-Billion Instruction Models for Alias Shortlist Selection}
+Compact instruction-tuned models from the Qwen2.5 series [10] offer low-latency token generation suitable for structured selection prompts. Evaluating zero-shot prompting yielded just 1.80\% valid leaf compliance because unadapted weights drifted into free-form prose, whereas V4 LoRA fine-tuning raised valid leaf compliance to 100.00\% across 496 test queries.
 
-\subsection{Lightweight 384-Dimensional Semantic Encoder [11]}
-The MiniLM-L6-v2 sentence transformer distils deep transformer semantics into compact 384-dimensional embeddings fast enough for CPU evaluation. STAIR pairs MiniLM-L6-v2 in local and benchmark evaluations with a zero-dependency 384-dimensional blake2b subword projection fallback for lightweight cloud containers.
+\subsection{Compact 384-Dimensional Sentence Representations}
+Distilled encoders such as all-MiniLM-L6-v2 [11] compress transformer sentence semantics into compact 384-dimensional vectors suited to CPU inference. In STAIR, MiniLM powers our offline V5 comparison against Flat RAG, while a zero-dependency 384-dimensional blake2b subword projection sustains sub-second startup and millisecond retrieval inside lightweight cloud containers.
 
-\subsection{Declarative Component Interfaces with React [12]}
-React's component model and unidirectional state flow simplify constructing multi-view analytical tools where query responses, hierarchy trees, and side-by-side comparison panels update deterministically. STAIR structures seven dedicated dashboard views around shared settings state.
+\subsection{Deterministic Client Dashboards with Component State}
+Component-oriented browser libraries like React [12] structure complex inspection workflows cleanly around typed client state. STAIR organises Overview search, side-by-side Retrieval Playground comparison, ToC Knowledge Explorer, Evaluation metrics, and Data Quality audit views so learners switch smoothly between exploration and custom uploads.
 
-\subsection{Fast Frontend Bundling and Type Safety via Vite [13]}
-Vite combines native ES module hot reload during development with Rollup code splitting in production builds. Pairing TypeScript strict checking with Vite ensures that API schema contracts between the frontend and FastAPI remain verified prior to deployment.
+\subsection{Rapid Frontend Bundling and Static Type Safety}
+Modern ESM tooling with Vite [13] pairs instant development refreshes with Rollup production bundling and strict TypeScript checking. Checking Pydantic-aligned response interfaces during build time catches API contract mismatches before bundles reach production edge servers.
 
-\subsection{Schema-Driven REST Services with FastAPI [14]}
-FastAPI provides automatic Pydantic request/response validation, asynchronous multipart PDF upload handling, and interactive OpenAPI documentation. STAIR uses FastAPI's lifespan hooks to warm retrieval indices in the background without blocking startup health checks.
+\subsection{Typed Async API Design and Lifespan Pre-Warming}
+FastAPI [14] provides automatic request parsing, multipart file uploads, and interactive Swagger specs over Python type hints. STAIR schedules non-blocking index construction inside a background thread triggered from FastAPI's lifespan handler, allowing Railway health probes to pass immediately while warming hybrid search structures in RAM.
 
-\subsection{Edge Static Hosting via Vercel [15]}
-Vercel automates continuous TypeScript builds from GitHub pushes and distributes static SPA bundles over a global CDN. Environment injection via VITE\_API\_BASE\_URL binds the production frontend cleanly to the hosted backend without hardcoding secrets.
+\subsection{Global Edge Hosting for Single-Page Clients}
+Vercel [15] compiles frontend TypeScript bundles directly from GitHub commits and injects API origins via build-time environment variables such as VITE\_API\_BASE\_URL. Separating static edge hosting from Python compute keeps dashboard navigation instant worldwide.
 
-\subsection{Containerised Backend Hosting via Railway [16]}
-Railway deploys Python web services directly from repository configuration files (railway.json and Procfile) with automated health-check probing on /api/health. Hosting the hybrid RRF engine directly on Railway eliminates brittle temporary Colab ngrok tunnels.
+\subsection{Self-Hosted Container Deployment Without Notebook Tunnels}
+Railway [16] executes always-on Python containers governed by railway.json health-check rules on /api/health. Deploying STAIR's hybrid engine natively inside Railway removed dependence on volatile Google Colab GPU sessions and expiring ngrok endpoints.
 
-\subsection{Open-Source Project Artifact --- STAIR\_IBM [17]}
-All ingestion scripts, boundary-reconstruction audits, balanced V4/V5 datasets, 197 automated tests, and cloud deployment manifests are maintained transparently in the STAIR\_IBM repository, enabling full reproducibility across local and cloud setups.
+\subsection{Reproducible Open-Source Repository and Test Harness}
+All extraction modules, sibling-trimming audits, V4/V5 dataset generators, 197 automated tests, and deployment manifests live inside STAIR\_IBM [17], giving examiners and peers end-to-end reproducibility.
 
-\section{Comparison of Retrieval Approaches}
-Table 2.1 contrasts the four retrieval paradigms implemented and measured during STAIR development.
+\section{Cross-Paradigm Method Comparison}
+Table 2.1 summarises architectural signals, empirical strengths, and failure modes across all four retrieval paradigms evaluated in STAIR.
 
 \begin{table}[htbp]
 \centering
@@ -273,12 +273,12 @@ STAIR V5 Hybrid (RRF) & BM25 + 384-d cosine fused via RRF (k=60) & 69.11\% Sec T
 \end{tabular}
 \end{table}
 
-\section{Research Gap and Design Choice}
-Prior literature validates BM25, dense bi-encoders, RRF, and LoRA individually, yet educational RAG tools rarely inspect extraction boundaries before indexing. As a result, semantic and lexical indices inherit duplicate multi-section page dumps that distort both training splits and evaluation scores. STAIR closes this gap by executing boundary-aware sibling trimming first, indexing isolated ToC leaves under dual BM25 + 384-d RRF fusion, and exposing live baseline comparisons inside a self-hosted web interface.
+\section{Synthesis of Unresolved Challenges}
+Published IR toolkits treat text-chunk splitting as a settled preprocessing step and jump directly to comparing embeddings or prompt templates. In long-form academic PDFs, however, skipping extraction hygiene injects duplicate sibling passages into both training and test splits, artificially depressing precision and encouraging spurious memorisation. Fixing extraction boundaries first, separating DP token repair from ground-truth text, and fusing BM25 with compact dense vectors directly closes that gap.
 
-\chapter{Software And Hardware Requirement Specification}
-\section{Software Requirements}
-Table 3.1 enumerates all libraries, frameworks, and cloud services required to build, test, and host STAIR.
+\chapter{Software And Hardware Requirements}
+\section{Software Stack and Package Matrix}
+Table 3.1 lists the browser, backend, retrieval, ingestion, verification, and hosting components used to build and operate STAIR.
 
 \begin{table}[htbp]
 \centering
@@ -308,8 +308,8 @@ Cloud Deployment & Vercel (SPA) \& Railway (API) & Always-on production hosting 
 \end{tabular}
 \end{table}
 
-\section{Hardware Requirements}
-Table 3.2 summarises workstation, cloud server, and offline GPU training hardware profiles.
+\section{Compute and Hosting Profiles}
+Table 3.2 contrasts local developer hardware against the Railway production CPU container and offline Colab T4 GPU environment used during LoRA experiments.
 
 \begin{table}[htbp]
 \centering
@@ -329,18 +329,18 @@ Colab T4 (Offline) & NVIDIA T4 GPU (16 GB VRAM) & Historical V3/V4 LoRA training
 \end{tabular}
 \end{table}
 
-\section{Functional Requirements and API Specification}
-The system satisfies eight core functional requirements across query processing, corpus management, comparison, and evaluation:
+\section{System Capabilities and HTTP Routes}
+Production functionality spans eight verifiable workflows surfaced through typed Pydantic routes (Table 3.3):
 
 \begin{enumerate}
-  \item Accept free-form natural-language queries from both the Overview quick-ask bar and the Retrieval Playground.
-  \item Execute self-hosted Hybrid BM25 + Dense RRF retrieval in \texttt{server} mode across 777 cleaned D2L sections with zero Colab dependency.
-  \item Generate an extractive grounded answer containing chapter path, section ID, 2-character alias, PDF page span, and lexical faithfulness score.
-  \item Compute side-by-side Top-3 Flat BM25 and Top-3 Flat 512-word Dense RAG candidates for every query via \texttt{POST /api/compare}.
-  \item Render the interactive 1,037-node ToC hierarchy and inspect original, reconstructed, and normalised text per section.
-  \item Ingest user-uploaded PDFs up to 50 MB dynamically (\texttt{POST /api/upload-pdf}) without mutating canonical textbook artifacts, and restore defaults via \texttt{POST /api/reset-corpus}.
-  \item Present reproducible V3, V4 LoRA, and V5 vs. Flat RAG evaluation metrics alongside Data Quality Lab reconstruction audits.
-  \item Persist recent query history and operating-mode preferences locally in browser storage.
+  \item Accept conceptual or keyword queries from both Overview quick-ask and Retrieval Playground inputs.
+  \item Execute self-hosted Hybrid BM25 + Dense RRF ranking in \texttt{server} mode across 777 cleaned sections without Colab notebooks.
+  \item Assemble an extractive answer card displaying chapter trail, section ID, two-character alias, PDF page range, and lexical grounding score.
+  \item Compute parallel Top-3 Flat BM25 and Top-3 Flat 512-word Dense RAG matches per query via \texttt{POST /api/compare}.
+  \item Expose interactive inspection of the 1,037-node ToC tree alongside raw, trimmed, and DP-normalised section text variants.
+  \item Index custom user-uploaded PDFs up to 50 MB (\texttt{POST /api/upload-pdf}) inside isolated storage without altering canonical book data, and reset cleanly via \texttt{POST /api/reset-corpus}.
+  \item Render V3, V4 LoRA checkpoint curves, V4 ablation results, V5 vs. RAG metrics, and Data Quality cleanup audits.
+  \item Store recent queries and mode selections locally inside the learner's browser state.
 \end{enumerate}
 \begin{table}[htbp]
 \centering
@@ -376,16 +376,16 @@ GET /api/data-quality & None & Serves 105 -> 0 audit counts and 4 validated sect
 \end{tabular}
 \end{table}
 
-\section{Non-Functional Requirements}
+\section{Operational Quality Attributes}
 \begin{itemize}
-  \item \textbf{Self-Hosted Reliability:} Live answers execute inside the Railway container independently of external notebook tunnels, with graceful error reporting if an optional Colab proxy is offline.
-  \item \textbf{Interactive Latency:} Background startup index warmup enables sub-50 ms warm responses on Railway, paired with a 50-second client timeout to absorb cold container wakes.
-  \item \textbf{Auditability \& Grounding:} Every answer strictly cites verbatim context from the winning section and exposes raw vs. reconstructed character counts.
-  \item \textbf{Maintainability:} Typed Pydantic schemas, modular Python packages (\texttt{stair/}, \texttt{rag/}, \texttt{src/stair/}), and 197 automated tests protect against regressions.
+  \item \textbf{Zero-Colab Continuity:} Production answering executes directly on Railway containers with clear diagnostic errors only when a user manually selects optional Colab proxy mode while offline.
+  \item \textbf{Warm In-Memory Speed:} Background daemon warmup pre-builds both active retrieval indices at server boot, delivering 21--45 ms warm responses paired with a 50-second frontend timeout for cold container wakes.
+  \item \textbf{Traceable Auditing:} Output prose strictly comes from the selected section, exposing verbatim overlap ratios and before/after character trim statistics.
+  \item \textbf{Regression Safety:} Typed FastAPI schemas, cleanly separated Python packages (\texttt{stair/}, \texttt{rag/}, \texttt{src/stair/}), and 197 automated tests protect every pipeline invariant.
 \end{itemize}
 \chapter{Design}
-\section{High Level Design}
-STAIR separates presentation, API orchestration, hybrid ranking, and grounded corpus management into four cleanly decoupled layers (Table 4.1). Client requests originate in the React/Vite SPA on Vercel and target the Railway FastAPI service over HTTPS with CORS restrictions permitting production and preview origins. Figure 4.1 depicts the complete high-level architecture.
+\section{Layered System Architecture}
+STAIR isolates presentation logic, API routing, hybrid ranking, and isolated corpus management into four clear layers (Table 4.1). Browser clients on Vercel communicate over HTTPS with the Railway FastAPI service configured via CORS for production and preview domains. Figure 4.1 maps component boundaries end-to-end.
 
 \begin{table}[htbp]
 \centering
@@ -414,10 +414,10 @@ Grounding \& Storage & Sentence extraction, citation assembly, 3-tier text files
 \label{fig:4_1}
 \end{figure}
 
-\section{Detailed Design}
-Inside \texttt{backend/app/services/stair\_service.py}, a protocol-driven factory (\texttt{get\_stair\_service}) dispatches requests across four modes: \texttt{server} (default \texttt{LiveHybridServerService}), \texttt{demo} (standalone browser fallback), \texttt{mock} (isolated FastAPI fixtures), and \texttt{live} (optional Colab LoRA proxy). During FastAPI startup (\texttt{\_lifespan} in \texttt{backend/app/main.py}), a background daemon thread invokes \texttt{corpus\_manager.get\_active\_hybrid\_and\_flat\_indices()} under a threading lock (\texttt{\_CACHE\_LOCK}), pre-building both the 777-section Hybrid RRF index and the 1,039-chunk Flat Dense RAG comparison index so \texttt{/api/health} responds immediately while user queries hit warm memory.
+\section{Component Internals and Lifecycle}
+Within \texttt{backend/app/services/stair\_service.py}, a factory helper (\texttt{get\_stair\_service}) instantiates the requested backend implementation: \texttt{LiveHybridServerService} for \texttt{server} (default production engine), browser-side \texttt{demo} fixtures, FastAPI \texttt{mock} fixtures, or \texttt{live} Colab proxy forwarding. At server startup (\texttt{\_lifespan} in \texttt{backend/app/main.py}), a daemon thread calls \texttt{corpus\_manager.get\_active\_hybrid\_and\_flat\_indices()} guarded by \texttt{\_CACHE\_LOCK}. Pre-warming both the 777-section Hybrid RRF index and the 1,039-chunk Flat Dense RAG comparator in the background allows health checks on \texttt{/api/health} to succeed immediately while ensuring user queries hit warm memory.
 
-Crucially, custom PDF uploads are isolated in \texttt{data/uploads/active\_corpus.json}. When a PDF lacks embedded bookmarks, \texttt{\_build\_page\_fallback\_toc()} synthesises clean two-page outline spans automatically so any academic paper or lecture note becomes immediately searchable. Table 4.2 documents the responsible Python and TypeScript modules.
+Uploaded user PDFs remain strictly separated from canonical textbook files inside \texttt{data/uploads/active\_corpus.json}. Whenever an uploaded PDF contains no embedded ToC bookmarks, \texttt{\_build\_page\_fallback\_toc()} groups pages cleanly into two-page synthetic spans so lecture handouts or research papers work immediately. Table 4.2 maps core source files to their responsibilities.
 
 \begin{table}[htbp]
 \centering
@@ -447,25 +447,25 @@ backend/app/corpus\_manager.py & Thread-safe lazy index caching (\_CACHE\_LOCK) 
 \end{tabular}
 \end{table}
 
-\section{Data Flow}
+\section{End-to-End Request Execution}
 \begin{enumerate}
-  \item The learner enters a question in the Overview quick-ask box or Retrieval Playground and triggers \texttt{POST /api/compare} with \texttt{mode="server"}.
-  \item FastAPI validates the payload via Pydantic (\texttt{RetrievalRequest}) and routes it to \texttt{LiveHybridServerService.compare\_with\_bm25()}.
-  \item \texttt{HybridSectionRetriever} tokenises the query, computes BM25Okapi scores across all active sections, encodes the query into a 384-d L2-normalised vector, and computes dense cosine similarities.
-  \item Lexical and semantic rankings are merged through Reciprocal Rank Fusion (\texttt{rrf\_k = 60}) to select the top leaf section.
-  \item The backend loads \texttt{normalizedText} (falling back to \texttt{reconstructedText}) for the winning section and invokes \texttt{GroundedAnswerGenerator} to produce an ordered, noise-filtered prose answer with exact page citation and lexical faithfulness score.
-  \item Simultaneously, BM25 top-3 candidates and 512-word \texttt{FAISSChunkIndex} top-3 hits are assembled and returned to the browser.
-  \item The UI displays the \textbf{Direct Grounded Answer with Page Citation} card first, followed by predicted section details, 2-character alias, full section text, and side-by-side baseline comparisons.
+  \item A user enters a natural-language question in Overview or Retrieval Playground, triggering \texttt{POST /api/compare} with \texttt{mode="server"}.
+  \item FastAPI parses the JSON payload through Pydantic (\texttt{RetrievalRequest}) and calls \texttt{LiveHybridServerService.compare\_with\_bm25()}.
+  \item \texttt{HybridSectionRetriever} computes weighted BM25Okapi scores over title, path, and body fields alongside 384-d normalised dense cosine similarities.
+  \item Reciprocal Rank Fusion (\texttt{rrf\_k = 60}) combines both rank positions cleanly to elect the top-scoring leaf section and generate candidate scores.
+  \item The backend selects \texttt{normalizedText} (falling back to \texttt{reconstructedText}) for the winning section and invokes \texttt{GroundedAnswerGenerator} to extract clean, ordered prose with an explicit page span and faithfulness ratio.
+  \item In parallel, Top-3 Flat BM25 and Top-3 512-word \texttt{FAISSChunkIndex} hits are collected for comparison display.
+  \item The React client renders the \textbf{Direct Grounded Answer with Page Citation} card above predicted section metadata, full leaf content, and baseline comparisons.
 \end{enumerate}
-\section{Design Considerations}
+\section{Key Architectural Choices}
 \begin{itemize}
-  \item \textbf{Three-Tier Non-Destructive Corpus Representation:} Original pypdf text, boundary-trimmed text (\texttt{sections\_reconstructed\_v4.json}), and DP-normalised text (\texttt{sections\_normalized.json}) are stored independently so extraction audits remain reproducible without overwriting source records.
-  \item \textbf{Graceful Dual-Backend Embedding Engine:} \texttt{EmbeddingEngine} automatically loads \texttt{all-MiniLM-L6-v2} when PyTorch and Transformers are present, and seamlessly falls back to deterministic 384-dimensional blake2b subword projection in lean CPU cloud containers (indexing 777 sections in \textasciitilde{}0.104s).
-  \item \textbf{Scale-Invariant Rank Fusion:} Fusing rank reciprocals rather than raw scores prevents BM25 magnitude variance from overpowering semantic similarity.
+  \item \textbf{Non-Destructive Three-Variant Corpus Storage:} Raw extracted text, sibling-trimmed text (\texttt{sections\_reconstructed\_v4.json}), and DP-segmented text (\texttt{sections\_normalized.json}) are saved in parallel rather than overwriting raw buffers, preserving complete auditability.
+  \item \textbf{Dual-Path 384-d Embedding Engine:} \texttt{EmbeddingEngine} loads Hugging Face \texttt{all-MiniLM-L6-v2} when PyTorch is installed (for full semantic benchmarking), while falling back automatically to deterministic 384-d blake2b subword hashing on lean CPU containers (\textasciitilde{}0.104s index build for 777 sections).
+  \item \textbf{Rank-Based Fusion Stability:} Blending reciprocal ranks rather than raw unbounded BM25 weights keeps lexical outliers from drowning out semantic matches.
 \end{itemize}
 \chapter{Implementation}
-\section{Proposed Methodology}
-Implementation progressed across five tightly coupled stages illustrated in Figure 5.1: (1) PDF outline and page ingestion yielding 1,037 ToC nodes and 777 leaf sections; (2) systematic boundary audit and sibling trimming eliminating 105 duplicate groups; (3) balanced V4 and V5 Q\&A dataset generation guarding against title-memorisation leakage; (4) Hybrid BM25 + Dense RRF retrieval paired with grounded answer synthesis; and (5) self-hosted FastAPI + React cloud deployment.
+\section{Five-Stage Construction Workflow}
+Engineering STAIR unfolded across five sequential stages visualised in Figure 5.1: (1) parsing 1,017 PDF pages and outlines into 1,037 ToC nodes and 777 unique aliases; (2) auditing page sharing and trimming sibling spillover to clear all 105 duplicate groups; (3) compiling balanced V4 and V5 Q\&A datasets preventing title-shortcut cheating; (4) integrating Hybrid BM25 + Dense RRF search with ordered extractive answering; and (5) deploying self-hosted FastAPI and React services across Railway and Vercel.
 
 \begin{figure}[htbp]
 \centering
@@ -474,22 +474,22 @@ Implementation progressed across five tightly coupled stages illustrated in Figu
 \label{fig:5_1}
 \end{figure}
 
-\section{Algorithms Used for Implementation}
-\subsection{Boundary-Aware Sibling Trimming}
-When consecutive leaf sections share page boundaries, the reconstructor scans each section's raw text buffer for its own heading and the immediate successor's heading using normalised title matching. Leading text belonging to the preceding chapter introduction or previous subsection, as well as trailing text belonging to subsequent siblings, is trimmed precisely, cutting 628,914 leaked characters across 650 sections.
+\section{Core Retrieval and Cleanup Mechanics}
+\subsection{Heading-Anchored Sibling Trimming}
+Because compact textbook subsections frequently share PDF pages, extracting full-page text dumps causes consecutive leaves to copy identical trailing and leading lines. To eliminate this leakage without losing true section content, our reconstructor inspects every section buffer for normalised matches of both the current heading and its immediate successor heading. Any prefix belonging to an earlier chapter introduction or prior leaf, and any suffix spilling past the next heading marker, is sliced out cleanly---pruning 628,914 stray characters across 650 of 777 sections.
 
-\subsection{Dynamic-Programming XeTeX Word Segmentation}
-Mathematical PDFs compiled with XeTeX occasionally drop spaces around italicised formulas (producing glued tokens such as \textit{"Correspondinglyitsgradientismultivariate"}). \texttt{TextNormalizer} builds a clean textbook vocabulary of valid tokens and applies Viterbi-style dynamic programming over substring lengths up to 16 characters, maximising log-probability minus a split penalty to restore natural spacing in \texttt{normalized\_text} without touching raw text.
+\subsection{Viterbi Word Segmentation for XeTeX Math Ligatures}
+LaTeX-generated PDFs occasionally collapse inter-word spacing adjacent to italic symbols, emitting fused character runs like \textit{"Correspondinglyitsgradientismultivariate"}. Rather than mutating audit files directly, \texttt{TextNormalizer} builds a clean corpus token vocabulary and runs dynamic-programming segmentation up to 16-character substrings, picking word splits that maximise vocabulary log-probability minus a short-token penalty into \texttt{normalized\_text}.
 
-\subsection{Weighted BM25, 384-d Embeddings, and Reciprocal Rank Fusion}
-For each leaf section, \texttt{HybridSectionRetriever} constructs a field-weighted lexical document repeating the section title 3$\times$ and chapter title 2$\times$ alongside the full hierarchy path and up to 1,600 characters of clean body text. Dense vectors are produced over \texttt{title (path): text[:900]} via \texttt{EmbeddingEngine} (MiniLM or 384-d unigram/bigram/4-char subword blake2b hashing). Given lexical rank \texttt{r\_BM25(d)} and dense rank \texttt{r\_dense(d)}, the fused score is computed as:
+\subsection{Multi-Field BM25, 384-d Cosine Vectors, and RRF}
+Inside \texttt{HybridSectionRetriever}, each leaf is indexed lexically by repeating its section title 3$\times$ and chapter heading 2$\times$ alongside hierarchy breadcrumbs and up to 1,600 characters of clean body prose. Semantic representations encode \texttt{title (path): text[:900]} via \texttt{EmbeddingEngine} (MiniLM or 384-d unigram/bigram/4-char subword blake2b projection). Lexical rank \texttt{r\_BM25(d)} and dense rank \texttt{r\_dense(d)} combine into a unified relevance score:
 
 \begin{center}\textit{RRF(d) = 0.5 / (60 + r\_BM25(d)) + 0.5 / (60 + r\_dense(d))}\end{center}
-\subsection{Extractive Grounded Synthesis and Faithfulness Verification}
-\texttt{GroundedAnswerGenerator} removes leading numbered section headers, strips page-continuation artefacts and inline \texttt{\#@save} code blocks, scores prose sentences by query-token overlap while penalising code/equation fragments (alpha ratio < 0.55), and returns up to three sentences in original document order along with the fraction of $\ge$4-character answer tokens verified verbatim inside the source section.
+\subsection{Noise-Filtered Grounded Sentence Selection}
+\texttt{GroundedAnswerGenerator} strips leading numbered heading prefixes, pagination notes such as "(continued on next page)", and inline \texttt{\#@save} code listings before scoring candidate sentences by query-token overlap. Code-heavy or symbol-dominated lines (\texttt{alpha\_ratio < 0.55}) receive steep penalties so crisp explanatory prose surfaces cleanly. Up to three top-scoring sentences are returned in original reading order, paired with the fraction of $\ge$4-character answer tokens verified verbatim in the winning section.
 
-\subsection{Balanced V4 and V5 Benchmark Construction}
-As summarised in Table 5.1, STAIR V5 expanded dataset coverage to 2,912 samples across five distinct question templates (661 reasoning, 580 factual, 738 semantic clue, 775 conceptual, and 158 definition queries) while enforcing parity in title-free questions between training (67.41\%) and testing (68.29\%, 504 title-free queries) so models cannot exploit heading memorisation.
+\subsection{Title-Balanced V4 and V5 Dataset Engineering}
+Table 5.1 summarises dataset progression from V4 (2,261 Q\&A samples across 775 active leaves) to V5 (2,912 samples balanced across 661 reasoning, 580 factual, 738 semantic clue, 775 conceptual, and 158 definition prompts). Crucially, V5 matches title-free query proportions between training (67.41\%) and testing (68.29\%, 504 title-free queries) to ensure benchmarks evaluate genuine passage comprehension rather than heading lookup.
 
 \begin{table}[htbp]
 \centering
@@ -507,15 +507,15 @@ STAIR V5 & 1,436 & 738 & 738 & 2,912 balanced samples; title-free parity (67.41\
 \end{tabular}
 \end{table}
 
-\section{Tools and Technologies Used}
+\section{Engineering Environment and Stack}
 \begin{itemize}
-  \item \textbf{Frontend Engineering:} React 18, TypeScript 5.6, Vite 6, Tailwind CSS 3.4, Recharts 2.15, and Lucide Icons deployed on Vercel.
-  \item \textbf{Backend \& Retrieval Runtime:} Python 3.12, FastAPI, Uvicorn, Pydantic, \texttt{rank-bm25}, NumPy, \texttt{pypdf}, and Loguru deployed on Railway.
-  \item \textbf{Offline ML \& Benchmarking:} PyTorch, Transformers (\texttt{all-MiniLM-L6-v2}, \texttt{Qwen2.5-0.5B-Instruct}), PEFT LoRA, Matplotlib, and Google Colab T4 notebooks.
-  \item \textbf{Version Control:} Git and GitHub repository \texttt{yuva2028/STAIR\_IBM}.
+  \item \textbf{Browser Client:} React 18, TypeScript 5.6, Vite 6, Tailwind CSS 3.4, Recharts 2.15, and Lucide Icons served globally via Vercel.
+  \item \textbf{Backend API \& Search:} Python 3.12, FastAPI, Uvicorn, Pydantic, \texttt{rank-bm25}, NumPy, \texttt{pypdf}, and Loguru running on Railway.
+  \item \textbf{ML Training \& Plotting:} PyTorch, Hugging Face Transformers (\texttt{all-MiniLM-L6-v2}, \texttt{Qwen2.5-0.5B-Instruct}), PEFT LoRA, Matplotlib, and Google Colab T4 notebooks.
+  \item \textbf{Source Control:} Git history hosted under \texttt{yuva2028/STAIR\_IBM}.
 \end{itemize}
-\section{Testing}
-Table 5.2 defines the evaluation metrics computed by STAIR's benchmark scripts, and Table 5.3 itemises all 197 automated \texttt{pytest} checks across nine test suites verifying extraction, chunking, tree construction, reconstruction, hybrid RRF, grounded synthesis, and FastAPI endpoints.
+\section{Verification Metrics and Automated Tests}
+Table 5.2 specifies each retrieval and grounding metric logged during evaluation, while Table 5.3 details all 197 passing \texttt{pytest} cases spanning nine modular verification files across PDF extraction, chunking, tree building, reconstruction, hybrid RRF, grounded answering, and FastAPI routes.
 
 \begin{table}[htbp]
 \centering
@@ -569,9 +569,9 @@ tests/test\_phase4\_improvements.py & 4 & V4 reconstruction audit and shortlist 
 \end{tabular}
 \end{table}
 
-\chapter{Result And Discussion}
-\section{User Interface Screenshots}
-Figures 6.1, 6.2, and 6.3 capture live interactions on the production deployment (\texttt{https://stair-v4-frontend.vercel.app}) operating in \texttt{LIVE SERVER MODE} against the Railway backend with zero Colab involvement.
+\chapter{Results And Discussion}
+\section{Deployed Browser Views}
+Figures 6.1 through 6.3 show screenshots captured directly from the live Vercel frontend (\texttt{https://stair-v4-frontend.vercel.app}) querying the Railway backend in \texttt{LIVE SERVER MODE} without any Colab connection.
 
 \begin{figure}[htbp]
 \centering
@@ -594,8 +594,8 @@ Figures 6.1, 6.2, and 6.3 capture live interactions on the production deployment
 \label{fig:6_3}
 \end{figure}
 
-\section{Dataset Summary and Boundary-Cleanup Case Studies}
-Table 6.1 compiles the canonical corpus counts and V4 reconstruction totals, while Table 6.2 presents four manually verified section reconstructions demonstrating how stripping sibling leakage resolves exact duplicate collisions down to 98.77\%--99.71\% ground-truth fidelity.
+\section{Corpus Audit Metrics and Four Reconstruction Walkthroughs}
+Table 6.1 reports aggregate statistics before and after boundary cleanup across all 777 leaf sections, while Table 6.2 walks through four manually verified reconstructions achieving 98.77\%--99.71\% similarity against ground-truth textbook spans.
 
 \begin{table}[htbp]
 \centering
@@ -643,8 +643,8 @@ Objective Functions (AJ · p. 39) & 3,621 & 1,058 & 2,563 (Data tail + Models) &
 \end{tabular}
 \end{table}
 
-\section{Evaluation Results}
-Across the 496-question V4 held-out split (\texttt{results/stair\_eval\_v4.json}), replacing full-ToC prompts with boundary-cleaned Top-20 shortlists elevated Qwen2.5-0.5B LoRA Recall@1 from 2.70\% (3/111 in V3) to \textbf{53.02\% (263/496)}, achieved \textbf{100.00\% valid leaf adherence}, and reduced T4 latency 3.6$\times$ from 1.937s to 0.537s (Figure 6.4). Table 6.3 further isolates the effect of data cleaning: BM25 Top-1 jumped from 34.88\% on uncleaned V3 sections to 63.10\% on V4 reconstructed sections, compared with only 11.90\% Page Hit@1 for flat 512-word BM25 chunking.
+\section{Quantitative Ablation and Hybrid Comparison}
+Evaluating 496 held-out V4 queries (\texttt{results/stair\_eval\_v4.json}) confirmed that replacing full-book candidate dumps with cleaned Top-20 shortlists raised Qwen2.5-0.5B LoRA Recall@1 from 2.70\% (3/111 in V3) to \textbf{53.02\% (263/496)}, enforced \textbf{100.00\% valid leaf compliance}, and cut T4 latency 3.6$\times$ from 1.937s down to 0.537s (Figure 6.4). Table 6.3 isolates boundary-trimming gains directly: lexical BM25 Top-1 surged from 34.88\% on uncleaned V3 leaves to 63.10\% on cleaned V4 sections, whereas flat 512-word chunking stalled at 11.90\% Page Hit@1.
 
 \begin{figure}[htbp]
 \centering
@@ -671,7 +671,7 @@ V4 Reconstructed BM25 & 63.10\% & 84.27\% & 93.35\% & 313/496 Top-1 and 463/496 
 \end{tabular}
 \end{table}
 
-On the larger, title-balanced 738-question V5 benchmark (\texttt{results/stair\_vs\_rag\_eval.json}), fusing BM25 with \texttt{all-MiniLM-L6-v2} embeddings via RRF lifted Section Top-1 to \textbf{69.11\%}, Section Top-5 to \textbf{89.43\%}, Section Top-20 shortlist recall to \textbf{97.70\%}, and \textbf{Page Hit@1 to 70.87\%}---more than tripling Flat 512-word Dense RAG (20.46\% Page Hit@1) at 8.87 ms mean latency (Table 6.4 and Figures 6.5--6.6). Table 6.5 lists five live queries verified directly against the deployed Railway API.
+Across the larger 738-query V5 test split (\texttt{results/stair\_vs\_rag\_eval.json}), merging field-weighted BM25 with \texttt{all-MiniLM-L6-v2} via RRF reached \textbf{69.11\%} Section Top-1, \textbf{89.43\%} Top-5, \textbf{97.70\%} Top-20 shortlist recall, and \textbf{70.87\% Page Hit@1} at 8.87 ms mean query latency---more than tripling Flat 512-word Dense RAG (20.46\% Page Hit@1) (Table 6.4 and Figures 6.5--6.6). Table 6.5 documents five live queries checked end-to-end against the deployed Railway service.
 
 \begin{table}[htbp]
 \centering
@@ -725,63 +725,63 @@ What are gated memory cells in LSTM? & Memory Cell (Ky · p. 374) & Flat RAG hit
 \end{tabular}
 \end{table}
 
-\section{Discussion}
+\section{Empirical Interpretation}
 \begin{itemize}
-  \item \textbf{Boundary Integrity Precedes Model Scaling:} Nearly doubling BM25 Top-1 accuracy (34.88\% $\rightarrow$ 63.10\%) purely by stripping sibling text confirms that corpus hygiene contributes more immediate accuracy than model size alone.
-  \item \textbf{Why Hybrid RRF Outperformed V4 LoRA:} In V4, candidate lists omitted BM25/RRF rank cues and were trained on a 0.5B model, causing LoRA (53.02\%) to trail pure BM25 (63.10\%). Combining lexical and semantic signals through RRF pushed Top-1 to 69.11\% and Top-20 candidate recall to 97.70\%, providing a stronger foundation for future rank-aware V5 LoRA reranking.
-  \item \textbf{Practical Self-Hosted Speed:} Pre-warming indices at FastAPI boot yields 21--45 ms API responses and 0.092s end-to-end UI updates without requiring a GPU server or Colab tunnel.
+  \item \textbf{Data Hygiene Outweighs Model Size Alone:} Cutting sibling text leakage nearly doubled pure BM25 Top-1 accuracy (34.88\% $\rightarrow$ 63.10\%), showing that structural boundary isolation yields larger gains than scaling model parameters over noisy text.
+  \item \textbf{Why Hybrid RRF Beat V4 LoRA Selection:} V4 LoRA prompts listed 20 unordered candidate aliases without revealing BM25 or dense rank scores to a compact 0.5B decoder (53.02\% Recall@1). Fusing BM25 and dense vectors cleanly through RRF lifted Top-1 to 69.11\% while putting the gold section inside the Top-20 shortlist 97.70\% of the time for future V5 LoRA reranking.
+  \item \textbf{Low-Latency CPU Serving Without GPUs:} Background index pre-warming sustains 21--45 ms live API timings and 0.092s UI turns on Railway CPU containers without renting dedicated GPUs.
 \end{itemize}
-\section{Limitations}
+\section{Observed Constraints and Scope Limits}
 \begin{itemize}
-  \item \textbf{Extractive Summary Artefacts:} Without a live generative LLM in CPU mode, grounded answers quote source sentences directly and can occasionally retain raw PDF math symbols or residual concatenated words.
-  \item \textbf{V5 Rank-Aware LoRA Execution Pending:} Although the 2,912-sample V5 training bundle and notebook are validated, GPU fine-tuning remains to be run on Colab T4 to measure whether rank-aware LoRA beats the 69.11\% Hybrid RRF Top-1 mark.
-  \item \textbf{Lexical Faithfulness Scope:} The faithfulness proxy checks verbatim $\ge$4-character token overlap rather than full NLI entailment, and uploaded PDF dense indices are currently rebuilt across container restarts.
+  \item \textbf{Extractive Phrasing Quirks:} Because Railway CPU mode quotes source sentences directly rather than calling an external generative LLM, raw inline math fragments or edge-case fused tokens can occasionally appear in extracted snippets.
+  \item \textbf{Pending GPU Run for V5 LoRA Notebook:} While the 2,912-sample V5 training dataset and rank-aware Colab notebook are verified and pushed, live T4 fine-tuning remains a scheduled next step beyond our current 69.11\% Hybrid RRF mark.
+  \item \textbf{Lexical Grounding Scope \& Upload Persistence:} The runtime faithfulness proxy measures $\ge$4-character verbatim token overlap rather than semantic NLI entailment, and dynamically uploaded PDFs rebuild in memory after container restarts.
 \end{itemize}
 \chapter{Conclusion And Future Work}
-\section{Conclusion}
-STAIR validates the core hypothesis that technical document retrieval improves dramatically when indexed at verified Table-of-Contents leaf granularity instead of fixed-word chunks. Eliminating 105 duplicate groups across 777 sections and combining BM25 with 384-dimensional dense embeddings via Reciprocal Rank Fusion achieved 69.11\% Section Top-1, 97.70\% Top-20 recall, and 70.87\% Page Hit@1 on 738 test questions---outperforming Flat 512-word Dense RAG (20.46\%) by +50.41 percentage points. Deployed across Vercel and Railway with live PDF uploads and grounded page citations, STAIR delivers instant, verifiable answers directly in the browser without Google Colab.
+\section{Summary of Findings}
+Our implementation and experiments demonstrate that aligning retrieval granularity directly to Table-of-Contents leaves transforms technical textbook search accuracy. Removing 105 duplicate sibling clusters across 777 leaves and combining weighted BM25 with 384-d semantic vectors via RRF achieved 69.11\% Section Top-1, 97.70\% Top-20 recall, and 70.87\% Page Hit@1 over 738 balanced V5 test queries---ahead of Flat 512-word Dense RAG (20.46\%) by +50.41 percentage points. Paired with dynamic PDF uploads and Vercel + Railway cloud hosting, STAIR gives learners rapid, page-verifiable answers inside any browser.
 
-\section{Applications}
+\section{Practical Use Cases}
 \begin{itemize}
-  \item \textbf{Self-Directed STEM Study:} Students can locate exact derivations, theorems, and definitions across large textbooks in milliseconds with trustworthy page references.
-  \item \textbf{Custom Course \& Research PDF Search:} Instructors and researchers can upload lecture slides, theses, or manuals in Knowledge Explorer to index and query them immediately.
-  \item \textbf{IR Benchmarking Platform:} The side-by-side Playground comparison view lets researchers inspect failure cases across lexical BM25, Flat Dense RAG, and Hybrid RRF on any query.
+  \item \textbf{Focused Technical Revision:} Students locate exact derivations, algorithms, and exercise explanations across thousand-page textbooks in milliseconds with verified page numbers.
+  \item \textbf{Instant Indexing for Custom PDFs:} Faculty and learners can upload lecture handouts, project specifications, or research papers via Knowledge Explorer to search them immediately.
+  \item \textbf{Hands-On IR Comparison Lab:} The Playground side-by-side layout visually contrasts where Flat BM25 and 512-word Dense RAG fail relative to structure-aware Hybrid RRF.
 \end{itemize}
-\section{Future Work}
+\section{Planned Enhancements}
 \begin{itemize}
-  \item Execute GPU fine-tuning for \texttt{stair\_qwen\_lora\_colab\_v5.ipynb} (scaling to Qwen2.5-1.5B with rank-aware shortlist prompts) to surpass the 69.11\% Hybrid RRF Top-1 benchmark.
-  \item Integrate an NLI entailment scorer (e.g., DeBERTa-v3 NLI) or lightweight abstractive summariser for smoother multi-sentence synthesis while preserving 100\% citation faithfulness.
-  \item Persist vector caches for user-uploaded PDFs to object or volume storage so large custom documents survive server restarts.
-  \item Expand XeTeX mathematical expression parsing to convert inline fractions and subscripts into clean Unicode or LaTeX display equations.
+  \item Run GPU LoRA fine-tuning on \texttt{stair\_qwen\_lora\_colab\_v5.ipynb} (rank-aware Top-20 prompts with Qwen2.5-1.5B) to push Top-1 accuracy past the 69.11\% Hybrid RRF baseline.
+  \item Add lightweight NLI sentence verification (e.g., DeBERTa-v3 NLI) or small abstractive polishing while enforcing strict verbatim citation checks.
+  \item Back user-uploaded custom PDF indices with persistent volume or object storage across Railway redeploys.
+  \item Upgrade XeTeX inline math extraction to format multi-line equations cleanly inside answer cards.
 \end{itemize}
 \chapter*{References}
 \addcontentsline{toc}{chapter}{References}
-\noindent [1] Zhang, A., Lipton, Z. C., Li, M., and Smola, A. J., "Dive into Deep Learning," Cambridge University Press, 2023. Available at: \url{https://d2l.ai/}\\[4pt]
-\noindent [2] Manning, C. D., Raghavan, P., and Schütze, H., Introduction to Information Retrieval, Cambridge University Press, 2008.\\[4pt]
-\noindent [3] Robertson, S., and Zaragoza, H., "The Probabilistic Relevance Framework: BM25 and Beyond," Foundations and Trends in Information Retrieval, vol. 3, no. 4, pp. 333--389, 2009.\\[4pt]
-\noindent [4] Reimers, N., and Gurevych, I., "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks," Proceedings of EMNLP-IJCNLP, pp. 3982--3992, 2019.\\[4pt]
-\noindent [5] Karpukhin, V., et al., "Dense Passage Retrieval for Open-Domain Question Answering," Proceedings of EMNLP, pp. 6769--6781, 2020.\\[4pt]
-\noindent [6] Cormack, G. V., Clarke, C. L. A., and Buettcher, S., "Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods," Proceedings of ACM SIGIR, pp. 758--759, 2009.\\[4pt]
-\noindent [7] Lewis, P., et al., "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks," Advances in Neural Information Processing Systems (NeurIPS), vol. 33, pp. 9459--9474, 2020.\\[4pt]
-\noindent [8] Thakur, N., et al., "BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models," NeurIPS Datasets and Benchmarks Track, 2021.\\[4pt]
-\noindent [9] Hu, E. J., et al., "LoRA: Low-Rank Adaptation of Large Language Models," International Conference on Learning Representations (ICLR), 2022.\\[4pt]
-\noindent [10] Qwen Team, "Qwen2.5: A Party of Foundation Models," Technical Report, Alibaba Group, 2024.\\[4pt]
-\noindent [11] Sentence Transformers, "all-MiniLM-L6-v2 Model Card," Hugging Face, 2021. Available at: \url{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}\\[4pt]
-\noindent [12] Meta Open Source, "React Documentation." Available at: \url{https://react.dev/}\\[4pt]
-\noindent [13] Vite Contributors, "Vite Next Generation Frontend Tooling." Available at: \url{https://vite.dev/}\\[4pt]
-\noindent [14] Ramírez, S., "FastAPI Framework Documentation." Available at: \url{https://fastapi.tiangolo.com/}\\[4pt]
-\noindent [15] Vercel Inc., "Vercel Platform Documentation." Available at: \url{https://vercel.com/docs}\\[4pt]
-\noindent [16] Railway Corp., "Railway Deployment Documentation." Available at: \url{https://docs.railway.com/}\\[4pt]
-\noindent [17] Yuvaraj HR, Suhas Ganeshrao, Suryakanta, and T Prajin Reddy, "STAIR\_IBM GitHub Repository," 2026. Available at: \url{https://github.com/yuva2028/STAIR_IBM}\\[4pt]
+\noindent [1] A. Zhang, Z. C. Lipton, M. Li, and A. J. Smola, Dive into Deep Learning, Cambridge Univ. Press, 2023 (d2l.ai).\\[4pt]
+\noindent [2] C. D. Manning, P. Raghavan, and H. Schütze, Introduction to Information Retrieval, Cambridge Univ. Press, 2008.\\[4pt]
+\noindent [3] S. Robertson and H. Zaragoza, "The Probabilistic Relevance Framework: BM25 and Beyond," FnTIR, vol. 3, no. 4, pp. 333--389, 2009.\\[4pt]
+\noindent [4] N. Reimers and I. Gurevych, "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks," EMNLP-IJCNLP, pp. 3982--3992, 2019.\\[4pt]
+\noindent [5] V. Karpukhin et al., "Dense Passage Retrieval for Open-Domain Question Answering," EMNLP, pp. 6769--6781, 2020.\\[4pt]
+\noindent [6] G. V. Cormack, C. L. A. Clarke, and S. Buettcher, "Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods," ACM SIGIR, pp. 758--759, 2009.\\[4pt]
+\noindent [7] P. Lewis et al., "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks," NeurIPS, vol. 33, pp. 9459--9474, 2020.\\[4pt]
+\noindent [8] N. Thakur et al., "BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models," NeurIPS, 2021.\\[4pt]
+\noindent [9] E. J. Hu et al., "LoRA: Low-Rank Adaptation of Large Language Models," ICLR, 2022.\\[4pt]
+\noindent [10] Qwen Team, "Qwen2.5 Technical Report," Alibaba Group, 2024.\\[4pt]
+\noindent [11] Sentence Transformers, "all-MiniLM-L6-v2 Model Card," Hugging Face, 2021 (huggingface.co/sentence-transformers/all-MiniLM-L6-v2).\\[4pt]
+\noindent [12] Meta Open Source, React Framework Documentation (react.dev).\\[4pt]
+\noindent [13] Vite Contributors, Vite Build Tooling Documentation (vite.dev).\\[4pt]
+\noindent [14] S. Ramírez, FastAPI Documentation (fastapi.tiangolo.com).\\[4pt]
+\noindent [15] Vercel Inc., Vercel Cloud Platform Documentation (vercel.com/docs).\\[4pt]
+\noindent [16] Railway Corp., Railway Service Hosting Documentation (docs.railway.com).\\[4pt]
+\noindent [17] Yuvaraj HR, Suhas Ganeshrao, Suryakanta, and T Prajin Reddy, STAIR\_IBM Repository, GitHub, 2026 (github.com/yuva2028/STAIR\_IBM).\\[4pt]
 \appendix
-\chapter{Similarity Report, AI Generated Report And Repository}
-\textbf{GitHub Repository:} \url{https://github.com/yuva2028/STAIR_IBM}
+\chapter{Repository And Evaluation Artifacts}
+\textbf{Public Source Repository:} \url{https://github.com/yuva2028/STAIR_IBM}
 
-\textbf{Live Deployed Web Application (Vercel):} \url{https://stair-v4-frontend.vercel.app}
+\textbf{Production Web Interface (Vercel):} \url{https://stair-v4-frontend.vercel.app}
 
-\textbf{Live Backend Health Endpoint (Railway):} \url{https://web-production-9830f03f.up.railway.app/api/health}
+\textbf{Backend API Health Endpoint (Railway):} \url{https://web-production-9830f03f.up.railway.app/api/health}
 
-\textbf{Similarity and AI-Use Reports:} Attach the institution-approved plagiarism similarity report and any required AI-use declaration in this appendix after running the institutional check on the finalised document.
+\textbf{Verification \& Plagiarism Documentation:} Institutional similarity check printouts and signed project declaration records may be appended in this section prior to final department submission.
 
 
 \end{document}
