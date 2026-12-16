@@ -159,7 +159,11 @@ class MockStairService:
                     f"pp. {top.page}–{top.end_page}" if top.end_page > top.page else f"p. {top.page}"
                 )
                 content_obj = mock_data.load_section_content_by_id(top.section_id)
-                full_text = (content_obj or {}).get("reconstructedText") or top.snippet
+                full_text = (
+                    (content_obj or {}).get("normalizedText")
+                    or (content_obj or {}).get("reconstructedText")
+                    or top.snippet
+                )
                 grounded = _build_grounded_answer(
                     question=request.question,
                     content=full_text,
@@ -605,6 +609,117 @@ class LiveColabStairService(MockStairService):
         )
 
 
+class LiveHybridServerService(MockStairService):
+    """
+    Self-hosted live STAIR retrieval engine running directly on the FastAPI/Railway server.
+
+    Answers ANY natural language question across all 777 boundary-reconstructed D2L
+    sections (or custom uploaded PDFs) via Hybrid BM25 + Dense RRF + Grounded Answer
+    synthesis, with zero runtime dependency on Google Colab.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(mode="mock")
+
+    def health(self) -> ApiHealthResponse:
+        active_upload = corpus_manager.get_active_corpus()
+        corpus_desc = (
+            f"Uploaded PDF ({active_upload['filename']} · {active_upload['leafSections']} sections)"
+            if active_upload is not None
+            else "777 Boundary-Reconstructed D2L Sections"
+        )
+        return ApiHealthResponse(
+            status="ok",
+            service="STAIR Live Server (Hybrid RRF Engine · Self-Hosted)",
+            mode="server",
+            modelConnected=True,
+            colabConfigured=False,
+            colabStatus="not_applicable",
+            precision="Hybrid BM25+RRF",
+            message=f"Direct live server retrieval active over {corpus_desc} (no Colab dependency).",
+            timestamp=datetime.now(timezone.utc).isoformat(),
+        )
+
+    def retrieve(self, request: RetrievalRequest) -> RetrievalResult:
+        started = time.perf_counter()
+        active_upload = corpus_manager.get_active_corpus()
+        retriever, _ = corpus_manager.get_active_hybrid_and_flat_indices()
+        hits = retriever.search(request.question, top_k=1)
+        elapsed_ms = max(1, int((time.perf_counter() - started) * 1000))
+
+        if not hits:
+            return RetrievalResult(
+                isDemo=False,
+                mode="server",
+                resolutionStatus="failed",
+                demoNotice="LIVE SERVER MODE: No matching section was found in the active index.",
+                question=request.question,
+                predictedSection=None,
+                sectionId=None,
+                sectionAlias=None,
+                chapter=None,
+                hierarchyPath=[],
+                pdfPage=None,
+                retrievedContent=None,
+                groundedAnswer=None,
+                predictionStatus="No Matching Section",
+                fallbackUsed=False,
+                latencyMs=elapsed_ms,
+                confidence=None,
+                matchScoreLabel="STAIR Live Server",
+                error="No section matched the query.",
+            )
+
+        top = hits[0]
+        page_str = (
+            f"pp. {top.page}–{top.end_page}" if top.end_page > top.page else f"p. {top.page}"
+        )
+        content_obj = mock_data.load_section_content_by_id(top.section_id)
+        full_text = (
+            (content_obj or {}).get("normalizedText")
+            or (content_obj or {}).get("reconstructedText")
+            or (content_obj or {}).get("originalText")
+            or top.snippet
+        )
+        grounded = _build_grounded_answer(
+            question=request.question,
+            content=full_text,
+            section_title=top.title,
+            chapter_title=top.chapter_title,
+            page=top.page,
+            end_page=top.end_page,
+            section_id=top.section_id,
+        )
+        corpus_tag = (
+            f"Uploaded PDF ({active_upload['filename']})"
+            if active_upload is not None
+            else "777 Reconstructed Sections"
+        )
+        return RetrievalResult(
+            isDemo=False,
+            mode="server",
+            resolutionStatus="resolved",
+            demoNotice=(
+                f"LIVE SERVER RETRIEVAL: Answered directly by STAIR Hybrid RRF Engine over {corpus_tag} (no Colab needed)."
+            ),
+            question=request.question,
+            predictedSection=top.title,
+            sectionId=top.section_id,
+            sectionAlias=top.alias or None,
+            chapter=top.chapter_title,
+            hierarchyPath=top.hierarchy_path,
+            pdfPage=page_str,
+            retrievedContent=full_text[:2500],
+            groundedAnswer=grounded,
+            predictionStatus="Live Server Hybrid Retrieval",
+            fallbackUsed=False,
+            latencyMs=elapsed_ms,
+            confidence=None,
+            matchScoreLabel=f"STAIR Hybrid RRF ({top.rrf_score:.4f} · BM25 {top.bm25_score:.2f})",
+            error=None,
+        )
+
+
 def get_stair_service(mode_override: str | None = None) -> StairServiceProtocol:
     settings = get_backend_settings()
     active_mode = (mode_override or settings.service_mode).strip().lower()
@@ -613,4 +728,6 @@ def get_stair_service(mode_override: str | None = None) -> StairServiceProtocol:
         return LiveColabStairService(settings=settings)
     if active_mode == "demo":
         return MockStairService(mode="demo")
-    return MockStairService(mode="mock")
+    if active_mode == "mock":
+        return MockStairService(mode="mock")
+    return LiveHybridServerService()

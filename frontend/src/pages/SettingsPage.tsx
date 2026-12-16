@@ -51,7 +51,9 @@ export function SettingsPage() {
   };
 
   const badgeLabel =
-    settings.apiMode === 'live'
+    settings.apiMode === 'server'
+      ? 'LIVE SERVER MODE'
+      : settings.apiMode === 'live'
       ? 'LIVE COLAB MODE'
       : settings.apiMode === 'mock'
       ? 'MOCK BACKEND MODE'
@@ -90,18 +92,37 @@ export function SettingsPage() {
               <div>
                 <h2 className="text-base font-bold text-[#F8FAFC]">Operating Mode</h2>
                 <p className="text-xs text-[#94A3B8]">
-                  Switch cleanly between browser demo, FastAPI mock backend, and live Colab inference
+                  Use Live Server (self-hosted, zero Colab), browser demo, mock backend, or optional Colab proxy
                 </p>
               </div>
             </div>
             <DemoBadge
               label={badgeLabel}
-              variant={settings.apiMode === 'live' ? 'live' : 'demo'}
+              variant={settings.apiMode === 'live' || settings.apiMode === 'server' ? 'live' : 'demo'}
             />
           </div>
 
-          {/* 3-Mode Selector Cards */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {/* 4-Mode Selector Cards */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <button
+              type="button"
+              onClick={() => updateSettings({ apiMode: 'server' })}
+              className={`cursor-pointer rounded-xl border p-4 text-left transition-all ${
+                settings.apiMode === 'server'
+                  ? 'border-emerald-400/60 bg-emerald-500/15 shadow-glow-accent'
+                  : 'border-white/[0.08] bg-[#0D1222]/80 hover:border-white/20'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <Server className="h-4 w-4 text-emerald-300" />
+                <span className="font-mono text-[10px] text-emerald-300">Default · Live</span>
+              </div>
+              <p className="mt-2.5 text-sm font-bold text-[#F8FAFC]">LIVE SERVER</p>
+              <p className="mt-1 text-xs text-[#94A3B8]">
+                Direct STAIR Hybrid RRF retrieval on Railway/FastAPI — zero Colab dependency.
+              </p>
+            </button>
+
             <button
               type="button"
               onClick={() => updateSettings({ apiMode: 'demo' })}

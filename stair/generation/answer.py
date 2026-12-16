@@ -130,20 +130,43 @@ class GroundedAnswerGenerator:
         if not clean:
             return "No supporting textbook content was found for this section."
 
+        # Strip leading numbered section heading like "11.3.2 Multivariate Gradient Descent "
+        clean_body = re.sub(r"^\d+(?:\.\d+)*\s+[A-Z][A-Za-z0-9\s,\-–—:()]{2,60}?\s+(?=[A-Z])", "", clean)
+        if len(clean_body) >= 80:
+            clean = clean_body
+
         q_toks = {
             t for t in re.findall(r"[a-z0-9]+", question.lower())
-            if len(t) >= 3 and t not in {"what", "how", "why", "the", "and", "for", "with"}
+            if len(t) >= 3 and t not in {
+                "what", "how", "why", "when", "where", "which", "explain",
+                "describe", "define", "does", "the", "and", "for", "with", "are",
+            }
         }
         sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", clean) if len(s.split()) >= 5]
         if not sents:
-            return clean[:360]
+            return clean[:480]
 
-        scored: list[tuple[int, int, str]] = []
+        scored: list[tuple[float, int, str]] = []
         for idx, sent in enumerate(sents):
             s_toks = set(re.findall(r"[a-z0-9]+", sent.lower()))
-            overlap = len(q_toks & s_toks)
+            overlap = float(len(q_toks & s_toks))
+            alpha_chars = sum(c.isalpha() for c in sent)
+            alpha_ratio = alpha_chars / max(1, len(sent))
+            # Prefer readable prose sentences over equation fragments or exercise prompts
+            if alpha_ratio < 0.5:
+                overlap -= 1.0
+            if idx < 4:
+                overlap += 0.25  # slight tie-breaker toward introductory definitions
             scored.append((overlap, -idx, sent))
 
         scored.sort(reverse=True)
-        top_sents = [s for _, _, s in scored[:2]]
-        return " ".join(top_sents)
+        chosen: list[tuple[int, str]] = []
+        total_chars = 0
+        for _, neg_idx, sent in scored:
+            if len(chosen) >= 3 or (chosen and total_chars + len(sent) > 650):
+                break
+            chosen.append((-neg_idx, sent))
+            total_chars += len(sent) + 1
+
+        chosen.sort(key=lambda item: item[0])
+        return " ".join(sent for _, sent in chosen)

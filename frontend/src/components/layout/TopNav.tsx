@@ -164,7 +164,13 @@ export function TopNav({ activePage, onNavigate, onOpenMobileMenu }: TopNavProps
   }, []);
 
   const modeMeta =
-    settings.apiMode === 'live'
+    settings.apiMode === 'server'
+      ? {
+          label: 'LIVE SERVER · Direct Retrieval',
+          dot: 'bg-emerald-400 animate-pulse',
+          pill: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/15',
+        }
+      : settings.apiMode === 'live'
       ? {
           label: 'LIVE COLAB MODE · FastAPI Proxy',
           dot: 'bg-[#22D3EE] animate-pulse',
@@ -223,8 +229,16 @@ export function TopNav({ activePage, onNavigate, onOpenMobileMenu }: TopNavProps
               setSearchQuery(e.target.value);
               setSearchFocused(true);
             }}
-            placeholder="Search sections, aliases (e.g. Bi, AG)..."
-            aria-label="Search sections, aliases, or dashboard pages"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && searchQuery.trim()) {
+                e.preventDefault();
+                onNavigate('playground', searchQuery.trim());
+                setSearchFocused(false);
+                setSearchQuery('');
+              }
+            }}
+            placeholder="Ask a question or search sections (Enter to retrieve)..."
+            aria-label="Ask question or search sections, aliases, or dashboard pages"
             className="w-full rounded-xl border border-white/[0.09] bg-[#11182B]/80 py-2 pr-14 pl-9 text-xs text-[#F8FAFC] placeholder-[#64748B] transition-colors focus:border-[#8B5CF6]/60 focus:bg-[#11182B] focus:outline-none sm:text-sm"
           />
           <button
@@ -238,6 +252,27 @@ export function TopNav({ activePage, onNavigate, onOpenMobileMenu }: TopNavProps
 
           {searchFocused && searchQuery.trim().length > 0 && (
             <div className="glass-card absolute right-0 left-0 z-50 mt-2 overflow-hidden rounded-xl border border-white/[0.12] p-1.5 shadow-2xl">
+              <button
+                type="button"
+                onClick={() => {
+                  onNavigate('playground', searchQuery.trim());
+                  setSearchFocused(false);
+                  setSearchQuery('');
+                }}
+                className="mb-1 flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg bg-gradient-to-r from-[#8B5CF6]/20 to-[#22D3EE]/15 px-3 py-2 text-left transition-colors hover:from-[#8B5CF6]/30 hover:to-[#22D3EE]/25"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-bold text-[#67E8F9]">
+                    Retrieve Answer: &ldquo;{searchQuery.trim()}&rdquo;
+                  </p>
+                  <p className="truncate text-[10px] text-[#CBD5E1]">
+                    Query live STAIR server directly for section, citation &amp; answer
+                  </p>
+                </div>
+                <span className="shrink-0 rounded border border-[#22D3EE]/40 bg-[#22D3EE]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#67E8F9]">
+                  ENTER
+                </span>
+              </button>
               {searchHits.length === 0 ? (
                 <div className="px-3 py-4 text-center text-xs text-[#94A3B8]">
                   No matching sections or views for &ldquo;{searchQuery}&rdquo;

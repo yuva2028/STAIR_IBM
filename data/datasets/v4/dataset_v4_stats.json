@@ -1,0 +1,13 @@
+{
+  "total_samples": 2261,
+  "train_samples": 1518,
+  "validation_samples": 247,
+  "test_samples": 496,
+  "covered_leaf_sections": 775,
+  "question_types": {
+    "conceptual": 775,
+    "factual": 669,
+    "definition": 232,
+    "reasoning": 585
+  }
+}

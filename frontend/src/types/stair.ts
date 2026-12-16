@@ -7,7 +7,7 @@ export type NavPageId =
   | 'project-info'
   | 'settings';
 
-export type ApiMode = 'demo' | 'mock' | 'live';
+export type ApiMode = 'server' | 'demo' | 'mock' | 'live';
 
 export interface ProjectStat {
   id: string;

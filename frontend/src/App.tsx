@@ -16,14 +16,17 @@ function DashboardShell() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [explorerSearchContext, setExplorerSearchContext] = useState('');
-  const [playgroundInitialQuestion, setPlaygroundInitialQuestion] = useState('');
+  const [playgroundAutoQuery, setPlaygroundAutoQuery] = useState<{ question: string; seq: number } | undefined>(undefined);
 
   const handleNavigate = (page: NavPageId, queryContext?: string) => {
     if (page === 'explorer' && queryContext !== undefined) {
       setExplorerSearchContext(queryContext);
     }
-    if (page === 'playground' && queryContext !== undefined) {
-      setPlaygroundInitialQuestion(queryContext);
+    if (page === 'playground' && queryContext !== undefined && queryContext.trim()) {
+      setPlaygroundAutoQuery((prev) => ({
+        question: queryContext.trim(),
+        seq: (prev?.seq ?? 0) + 1,
+      }));
     }
     setActivePage(page);
   };
@@ -52,7 +55,7 @@ function DashboardShell() {
             {activePage === 'playground' && (
               <PlaygroundPage
                 onNavigate={handleNavigate}
-                initialQuestion={playgroundInitialQuestion}
+                autoQuery={playgroundAutoQuery}
               />
             )}
             {activePage === 'explorer' && (

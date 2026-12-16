@@ -1,0 +1,1239 @@
+[
+  {
+    "question_id": "stair_q_00180",
+    "question": "What role does only thing play during computation or learning?",
+    "query": "What role does only thing play during computation or learning?",
+    "target_section_id": "sec_0220_11_convolutional_layer",
+    "target_section_title": "11 Convolutional Layer",
+    "gold_section_id": "sec_0220_11_convolutional_layer",
+    "gold_section_title": "11 Convolutional Layer",
+    "chapter_title": "Multiple Input and Multiple Output Channels",
+    "source_pages": [
+      263,
+      264
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "The only thing is that we need to make some adjustments to the data shape before and after thematrix multiplication.",
+    "supporting_context": "Let us check whether this works in practice: we implement a 1 × 1 convolution using a fullyconnected layer. The only thing is that we need to make some adjustments to the data shape before and after thematrix multiplication. Let us check this with some sample data.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Multiple Input and Multiple Output Channels",
+      "11 Convolutional Layer"
+    ]
+  },
+  {
+    "question_id": "stair_q_00201",
+    "question": "How does last layer of such a chain work?",
+    "query": "How does last layer of such a chain work?",
+    "target_section_id": "sec_0255_dense_blocks",
+    "target_section_title": "Dense Blocks",
+    "gold_section_id": "sec_0255_dense_blocks",
+    "gold_section_title": "Dense Blocks",
+    "chapter_title": "Densely Connected Networks (DenseNet)",
+    "source_pages": [
+      315
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "The last layer of such a chain is densely connected to all previous layers.",
+    "supporting_context": "The name DenseNet arises from the fact that the dependency graph between variables becomes quite dense. The last layer of such a chain is densely connected to all previous layers. The main components that compose a DenseNet are dense blocks and transition layers.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Densely Connected Networks (DenseNet)",
+      "Dense Blocks"
+    ]
+  },
+  {
+    "question_id": "stair_q_00220",
+    "question": "What key property holds for the model parameters?",
+    "query": "What key property holds for the model parameters?",
+    "target_section_id": "sec_0274_recurrent_neural_networks_with_hidde",
+    "target_section_title": "Recurrent Neural Networks with Hidden States",
+    "gold_section_id": "sec_0274_recurrent_neural_networks_with_hidde",
+    "gold_section_title": "Recurrent Neural Networks with Hidden States",
+    "chapter_title": "Recurrent Neural Networks",
+    "source_pages": [
+      343,
+      344
+    ],
+    "question_type": "factual",
+    "gold_answer": "In this case, the model parameters are the concatenation of Wxh and Whh, and a bias of bh, all from (8.4.5).",
+    "supporting_context": "The output of such a fully-connected layer is the hidden state Ht of the current time step t. In this case, the model parameters are the concatenation of Wxh and Whh, and a bias of bh, all from (8.4.5). Though this can be prove nin mathematics, inthefollowing we just use a simple code snippet to show this.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Recurrent Neural Networks",
+      "Recurrent Neural Networks with Hidden States"
+    ]
+  },
+  {
+    "question_id": "stair_q_00225",
+    "question": "How does number of methods function conceptually?",
+    "query": "How does number of methods function conceptually?",
+    "target_section_id": "sec_0290_reset_gate_and_update_gate",
+    "target_section_title": "Reset Gate and Update Gate",
+    "gold_section_id": "sec_0290_reset_gate_and_update_gate",
+    "gold_section_title": "Reset Gate and Update Gate",
+    "chapter_title": "Gated Hidden State",
+    "source_pages": [
+      366
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "A number of methods have been proposed to address this.",
+    "supporting_context": "In this case it would be nice to have a means of resetting our internal state representation. A number of methods have been proposed to address this. The gated recurrent unit (GRU) () is a slightly more streamlined variant that often offers comparable performance and is significantly faster to compute().",
+    "split": "validation",
+    "hierarchy_path": [
+      "Gated Hidden State",
+      "Reset Gate and Update Gate"
+    ]
+  },
+  {
+    "question_id": "stair_q_00232",
+    "question": "How does insult to injury work?",
+    "query": "How does insult to injury work?",
+    "target_section_id": "sec_0309_definition",
+    "target_section_title": "Definition",
+    "gold_section_id": "sec_0309_definition",
+    "gold_section_title": "Definition",
+    "chapter_title": "Bidirectional Model",
+    "source_pages": [
+      386
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "To add insult to injury, bidirectional RNNs are also exceedingly slow.",
+    "supporting_context": "During test time we only have past data and thus poor accuracy. To add insult to injury, bidirectional RNNs are also exceedingly slow.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Bidirectional Model",
+      "Definition"
+    ]
+  },
+  {
+    "question_id": "stair_q_00235",
+    "question": "What motivates the design or use of insult to injury?",
+    "query": "What motivates the design or use of insult to injury?",
+    "target_section_id": "sec_0310_computational_cost_and_applications",
+    "target_section_title": "Computational Cost and Applications",
+    "gold_section_id": "sec_0310_computational_cost_and_applications",
+    "gold_section_title": "Computational Cost and Applications",
+    "chapter_title": "Bidirectional Model",
+    "source_pages": [
+      386
+    ],
+    "question_type": "reasoning",
+    "gold_answer": "To add insult to injury, bidirectional RNNs are also exceedingly slow.",
+    "supporting_context": "During test time we only have past data and thus poor accuracy. To add insult to injury, bidirectional RNNs are also exceedingly slow.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Bidirectional Model",
+      "Computational Cost and Applications"
+    ]
+  },
+  {
+    "question_id": "stair_q_00241",
+    "question": "What does Let us still do?",
+    "query": "What does Let us still do?",
+    "target_section_id": "sec_0320_encoder",
+    "target_section_title": "Encoder",
+    "gold_section_id": "sec_0320_encoder",
+    "gold_section_title": "Encoder",
+    "chapter_title": "Sequence to Sequence Learning",
+    "source_pages": [
+      397,
+      398
+    ],
+    "question_type": "factual",
+    "gold_answer": "Let us still use a concrete example to illustrate the above encoder implementation.",
+    "supporting_context": "Besides, herewe choose a multilayer GRU to implement the encoder. Let us still use a concrete example to illustrate the above encoder implementation. Below we instantiate a twolayer GRU encoder whose number of hidden units is 16.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Sequence to Sequence Learning",
+      "Encoder"
+    ]
+  },
+  {
+    "question_id": "stair_q_00251",
+    "question": "What specific behavior is exhibited by transformer decoder?",
+    "query": "What specific behavior is exhibited by transformer decoder?",
+    "target_section_id": "sec_0350_model",
+    "target_section_title": "Model",
+    "gold_section_id": "sec_0350_model",
+    "gold_section_title": "Model",
+    "chapter_title": "Transformer",
+    "source_pages": [
+      443,
+      444
+    ],
+    "question_type": "factual",
+    "gold_answer": "The transformer decoder is also a stack of multiple identical layers with residual connections and 426 Chapter10.",
+    "supporting_context": "On a high level, the transformer encoder is a stack of multiple identical layers, where each layer has two sublayers (either is denotedas sublayer). The transformer decoder is also a stack of multiple identical layers with residual connections and 426 Chapter10.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Transformer",
+      "Model"
+    ]
+  },
+  {
+    "question_id": "stair_q_00259",
+    "question": "What key property holds for first set?",
+    "query": "What key property holds for first set?",
+    "target_section_id": "sec_0360_convex_sets",
+    "target_section_title": "Convex Sets",
+    "gold_section_id": "sec_0360_convex_sets",
+    "gold_section_title": "Convex Sets",
+    "chapter_title": "Definitions",
+    "source_pages": [
+      462
+    ],
+    "question_type": "factual",
+    "gold_answer": "The first set is not convex since there exist line segments that are not contained init.",
+    "supporting_context": "The first set is not convex since there exist line segments that are not contained init. The other two sets suffer no such problem.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Definitions",
+      "Convex Sets"
+    ]
+  },
+  {
+    "question_id": "stair_q_00264",
+    "question": "What motivates the design or use of ball?",
+    "query": "What motivates the design or use of ball?",
+    "target_section_id": "sec_0366_lagrangian",
+    "target_section_title": "Lagrangian",
+    "gold_section_id": "sec_0366_lagrangian",
+    "gold_section_title": "Lagrangian",
+    "chapter_title": "Constraints",
+    "source_pages": [
+      467
+    ],
+    "question_type": "reasoning",
+    "gold_answer": "The ball will roll to the placethat is lowest andthe forces of gravity will be balanced out with the forces that the sides of the box can impose on the ball.",
+    "supporting_context": "In this case the parameters x are constrained to the unit ball. The ball will roll to the placethat is lowest andthe forces of gravity will be balanced out with the forces that the sides of the box can impose on the ball. Skipping over the derivation of the Lagrangian L, the above reasoning can be expressed via the following saddle point optimization problem: L(x, α1, .",
+    "split": "validation",
+    "hierarchy_path": [
+      "Constraints",
+      "Lagrangian"
+    ]
+  },
+  {
+    "question_id": "stair_q_00268",
+    "question": "What trade-offs are associated with There we ensured that a gradient?",
+    "query": "What trade-offs are associated with There we ensured that a gradient?",
+    "target_section_id": "sec_0368_projections",
+    "target_section_title": "Projections",
+    "gold_section_id": "sec_0368_projections",
+    "gold_section_title": "Projections",
+    "chapter_title": "Constraints",
+    "source_pages": [
+      468,
+      469
+    ],
+    "question_type": "comparison",
+    "gold_answer": "There we ensured that a gradient has length bounded by θ via g ← g·min(1, θ/∥g∥).",
+    "supporting_context": "In general, adding penalties is a good way of ensuring approximate constraint satisfaction. There we ensured that a gradient has length bounded by θ via g ← g·min(1, θ/∥g∥). Points inside both sets (yellow) remain unchanged during projections.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Constraints",
+      "Projections"
+    ]
+  },
+  {
+    "question_id": "stair_q_00274",
+    "question": "What trade-offs are associated with Tosee why this?",
+    "query": "What trade-offs are associated with Tosee why this?",
+    "target_section_id": "sec_0374_preconditioning",
+    "target_section_title": "Preconditioning",
+    "gold_section_id": "sec_0374_preconditioning",
+    "gold_section_title": "Preconditioning",
+    "chapter_title": "Adaptive Methods",
+    "source_pages": [
+      479
+    ],
+    "question_type": "comparison",
+    "gold_answer": "Tosee why this might be a good idea considera situation where one variable denotes height in millimeters and the other one denotes height in kilometers.",
+    "supporting_context": "Tosee why this might be a good idea considera situation where one variable denotes height in millimeters and the other one denotes height in kilometers. Assuming that for both the natural scale is in meters, we have a terrible mismatch in parameterizations.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Adaptive Methods",
+      "Preconditioning"
+    ]
+  },
+  {
+    "question_id": "stair_q_00278",
+    "question": "How does Tosee why this work?",
+    "query": "How does Tosee why this work?",
+    "target_section_id": "sec_0375_gradient_descent_with_line_search",
+    "target_section_title": "Gradient Descent with Line Search",
+    "gold_section_id": "sec_0375_gradient_descent_with_line_search",
+    "gold_section_title": "Gradient Descent with Line Search",
+    "chapter_title": "Adaptive Methods",
+    "source_pages": [
+      479
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "Tosee why this might be a good idea considera situation where one variable denotes height in millimeters and the other one denotes height in kilometers.",
+    "supporting_context": "Tosee why this might be a good idea considera situation where one variable denotes height in millimeters and the other one denotes height in kilometers. Assuming that for both the natural scale is in meters, we have a terrible mismatch in parameterizations.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Adaptive Methods",
+      "Gradient Descent with Line Search"
+    ]
+  },
+  {
+    "question_id": "stair_q_00284",
+    "question": "What key property holds for Stochastic Gradient Descent?",
+    "query": "What key property holds for Stochastic Gradient Descent?",
+    "target_section_id": "sec_0380_vectorization_and_caches",
+    "target_section_title": "Vectorization and Caches",
+    "gold_section_id": "sec_0380_vectorization_and_caches",
+    "gold_section_title": "Vectorization and Caches",
+    "chapter_title": "Minibatch Stochastic Gradient Descent",
+    "source_pages": [
+      487,
+      488
+    ],
+    "question_type": "factual",
+    "gold_answer": "Stochastic Gradient Descent is not particularly computationally efficient since CPUs and GPUs cannot exploit the full power of vectorization.",
+    "supporting_context": "Experiment with different learning rate schedules for stochastic gradient descent and with different numbers of iterations. Stochastic Gradient Descent is not particularly computationally efficient since CPUs and GPUs cannot exploit the full power of vectorization. Things area bit more subtle when it comes to single GPUs or even CPUs.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Minibatch Stochastic Gradient Descent",
+      "Vectorization and Caches"
+    ]
+  },
+  {
+    "question_id": "stair_q_00289",
+    "question": "What role does the model parameters play during computation or learning?",
+    "query": "What role does the model parameters play during computation or learning?",
+    "target_section_id": "sec_0383_implementation_from_scratch",
+    "target_section_title": "Implementation from Scratch",
+    "gold_section_id": "sec_0383_implementation_from_scratch",
+    "gold_section_title": "Implementation from Scratch",
+    "chapter_title": "Minibatch Stochastic Gradient Descent",
+    "source_pages": [
+      491,
+      492,
+      493,
+      494
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "In stochastic gradient descent, the model parameters are updated whenever an example is processed.",
+    "supporting_context": "For simplicity of implementation we picked a constant (albeit small) learning rate. In stochastic gradient descent, the model parameters are updated whenever an example is processed. Optimization Algorithms Finally, when the batch size equals 100, we use minibatch stochastic gradient descent for optimization.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Minibatch Stochastic Gradient Descent",
+      "Implementation from Scratch"
+    ]
+  },
+  {
+    "question_id": "stair_q_00295",
+    "question": "Why is former important in this context?",
+    "query": "Why is former important in this context?",
+    "target_section_id": "sec_0403_the_algorithm",
+    "target_section_title": "The Algorithm",
+    "gold_section_id": "sec_0403_the_algorithm",
+    "gold_section_title": "The Algorithm",
+    "chapter_title": "Adam",
+    "source_pages": [
+      520
+    ],
+    "question_type": "reasoning",
+    "gold_answer": "The former works arguably slightly better in practice, hence the deviation from RMSProp.",
+    "supporting_context": "Inafollow-upwork() proposed a hot fix to Adam, called Yogi which addresses these issues. The former works arguably slightly better in practice, hence the deviation from RMSProp. Momentum and scale are clearly visible in the state variables.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Adam",
+      "The Algorithm"
+    ]
+  },
+  {
+    "question_id": "stair_q_00306",
+    "question": "What is the core mechanism behind To understand what?",
+    "query": "What is the core mechanism behind To understand what?",
+    "target_section_id": "sec_0415_serialization",
+    "target_section_title": "Serialization",
+    "gold_section_id": "sec_0415_serialization",
+    "gold_section_title": "Serialization",
+    "chapter_title": "Hybridizing the Sequential Class",
+    "source_pages": [
+      539,
+      540,
+      541
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "To understand what is going on we print the arguments as part of the function in voc ation.",
+    "supporting_context": "Both classes perform very similar functions and MXNet automatically determines the argument. To understand what is going on we print the arguments as part of the function in voc ation. Nowletussee whathappens if we invoke the hybridize function.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Hybridizing the Sequential Class",
+      "Serialization"
+    ]
+  },
+  {
+    "question_id": "stair_q_00307",
+    "question": "What does benefit do?",
+    "query": "What does benefit do?",
+    "target_section_id": "sec_0415_serialization",
+    "target_section_title": "Serialization",
+    "gold_section_id": "sec_0415_serialization",
+    "gold_section_title": "Serialization",
+    "chapter_title": "Hybridizing the Sequential Class",
+    "source_pages": [
+      539,
+      540,
+      541
+    ],
+    "question_type": "factual",
+    "gold_answer": "The benefit can range from small percentage points to more than twice the speed, depending on the complexity of the model, the speed of the CPU, and the speed and number of GPUs.",
+    "supporting_context": "Nonetheless, compilation of models is worth the effort whenever speedmatters. The benefit can range from small percentage points to more than twice the speed, depending on the complexity of the model, the speed of the CPU, and the speed and number of GPUs. Summary • Imperative programming makes it easy to design new models since it is possible to write code with control flow and the ability to use a large amount of the Python software ecosystem.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Hybridizing the Sequential Class",
+      "Serialization"
+    ]
+  },
+  {
+    "question_id": "stair_q_00316",
+    "question": "What motivates the design or use of front-end loads instructions and tries to?",
+    "query": "What motivates the design or use of front-end loads instructions and tries to?",
+    "target_section_id": "sec_0426_microarchitecture",
+    "target_section_title": "Microarchitecture",
+    "gold_section_id": "sec_0426_microarchitecture",
+    "gold_section_title": "Microarchitecture",
+    "chapter_title": "CPUs",
+    "source_pages": [
+      556
+    ],
+    "question_type": "reasoning",
+    "gold_answer": "The front-end loads instructions and tries to predict which path will be taken (e.g., for control flow).",
+    "supporting_context": "While details differ between generations and vendors, the basic functionality is pretty much standard. The front-end loads instructions and tries to predict which path will be taken (e.g., for control flow). Instructions are then decoded from assembly code to microinstructions.",
+    "split": "validation",
+    "hierarchy_path": [
+      "CPUs",
+      "Microarchitecture"
+    ]
+  },
+  {
+    "question_id": "stair_q_00319",
+    "question": "How does common aspect function conceptually?",
+    "query": "How does common aspect function conceptually?",
+    "target_section_id": "sec_0426_microarchitecture",
+    "target_section_title": "Microarchitecture",
+    "gold_section_id": "sec_0426_microarchitecture",
+    "gold_section_title": "Microarchitecture",
+    "chapter_title": "CPUs",
+    "source_pages": [
+      556
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "A common aspect is that they are able to perform SIMD (single instruction multipledata)operations.",
+    "supporting_context": "Some specialize in integer instructions whereas others are optimized for floating point performance. A common aspect is that they are able to perform SIMD (single instruction multipledata)operations.",
+    "split": "validation",
+    "hierarchy_path": [
+      "CPUs",
+      "Microarchitecture"
+    ]
+  },
+  {
+    "question_id": "stair_q_00320",
+    "question": "How does front-end loads instructions and tries to compare against alternative approaches?",
+    "query": "How does front-end loads instructions and tries to compare against alternative approaches?",
+    "target_section_id": "sec_0427_vectorization",
+    "target_section_title": "Vectorization",
+    "gold_section_id": "sec_0427_vectorization",
+    "gold_section_title": "Vectorization",
+    "chapter_title": "CPUs",
+    "source_pages": [
+      556
+    ],
+    "question_type": "comparison",
+    "gold_answer": "The front-end loads instructions and tries to predict which path will be taken (e.g., for control flow).",
+    "supporting_context": "While details differ between generations and vendors, the basic functionality is pretty much standard. The front-end loads instructions and tries to predict which path will be taken (e.g., for control flow). Instructions are then decoded from assembly code to microinstructions.",
+    "split": "validation",
+    "hierarchy_path": [
+      "CPUs",
+      "Vectorization"
+    ]
+  },
+  {
+    "question_id": "stair_q_00326",
+    "question": "What specific behavior is exhibited by For the latter we only need to?",
+    "query": "What specific behavior is exhibited by For the latter we only need to?",
+    "target_section_id": "sec_0429_gpus_and_other_accelerators",
+    "target_section_title": "GPUs and other Accelerators",
+    "gold_section_id": "sec_0429_gpus_and_other_accelerators",
+    "gold_section_title": "GPUs and other Accelerators",
+    "chapter_title": "Hardware",
+    "source_pages": [
+      558,
+      559,
+      560
+    ],
+    "question_type": "factual",
+    "gold_answer": "For the latter we only need to compute the forward propagation in a network.",
+    "supporting_context": "Of note isa distinct i on thatis often made inpractice: accelerators are optimized either for training or inference. For the latter we only need to compute the forward propagation in a network. No storage of intermediate data is needed for backpropagation.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Hardware",
+      "GPUs and other Accelerators"
+    ]
+  },
+  {
+    "question_id": "stair_q_00329",
+    "question": "What key property holds for Oneofthem?",
+    "query": "What key property holds for Oneofthem?",
+    "target_section_id": "sec_0429_gpus_and_other_accelerators",
+    "target_section_title": "GPUs and other Accelerators",
+    "gold_section_id": "sec_0429_gpus_and_other_accelerators",
+    "gold_section_title": "GPUs and other Accelerators",
+    "chapter_title": "Hardware",
+    "source_pages": [
+      558,
+      559,
+      560
+    ],
+    "question_type": "factual",
+    "gold_answer": "Oneofthem is that GPUs are not very good at handling interrupts and sparse data.",
+    "supporting_context": "Fortunately programming such devices is well hidden from the casual deep learning researcher beneath layers of CUDA and framework code. Oneofthem is that GPUs are not very good at handling interrupts and sparse data.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Hardware",
+      "GPUs and other Accelerators"
+    ]
+  },
+  {
+    "question_id": "stair_q_00337",
+    "question": "What key property holds for main difference?",
+    "query": "What key property holds for main difference?",
+    "target_section_id": "sec_0440_training",
+    "target_section_title": "Training",
+    "gold_section_id": "sec_0440_training",
+    "gold_section_title": "Training",
+    "chapter_title": "Concise Implementation for Multiple GPUs",
+    "source_pages": [
+      575,
+      576,
+      577
+    ],
+    "question_type": "factual",
+    "gold_answer": "The main difference is that we split a minibatch before invoking the network.",
+    "supporting_context": "The main difference is that we split a minibatch before invoking the network. In the end we compute the accuracy (again in parallel) to report the final performance of the network.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Concise Implementation for Multiple GPUs",
+      "Training"
+    ]
+  },
+  {
+    "question_id": "stair_q_00341",
+    "question": "What motivates the design or use of aggregate gradients?",
+    "query": "What motivates the design or use of aggregate gradients?",
+    "target_section_id": "sec_0443_multi_machine_training",
+    "target_section_title": "Multi-Machine Training",
+    "gold_section_id": "sec_0443_multi_machine_training",
+    "gold_section_title": "Multi-Machine Training",
+    "chapter_title": "Parameter Servers",
+    "source_pages": [
+      583,
+      584
+    ],
+    "question_type": "reasoning",
+    "gold_answer": "The aggregate gradients are then used to update theparameters andthe updated parameters are broadcast back to the individual CPUs.",
+    "supporting_context": "The gradients from all local GPUs are aggregated on one GPU (or parts of it are aggregated over different GPUs). The aggregate gradients are then used to update theparameters andthe updated parameters are broadcast back to the individual CPUs. Once we look at multiple machines, though, we can see that the central parameter server becomes the bottleneck.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Parameter Servers",
+      "Multi-Machine Training"
+    ]
+  },
+  {
+    "question_id": "stair_q_00347",
+    "question": "How does Then the width and height of the anchor box compare against alternative approaches?",
+    "query": "How does Then the width and height of the anchor box compare against alternative approaches?",
+    "target_section_id": "sec_0454_generating_multiple_anchor_boxes",
+    "target_section_title": "Generating Multiple Anchor Boxes",
+    "gold_section_id": "sec_0454_generating_multiple_anchor_boxes",
+    "gold_section_title": "Generating Multiple Anchor Boxes",
+    "chapter_title": "Anchor Boxes",
+    "source_pages": [
+      605,
+      606,
+      607
+    ],
+    "question_type": "comparison",
+    "gold_answer": "Then the width and height of the anchor box are ws√r and hs/√r, respectively.",
+    "supporting_context": "We generate anchor boxes with different shapes centered on each pixel of the image. Then the width and height of the anchor box are ws√r and hs/√r, respectively. To generate multiple anchorboxes with different shapes, let us set a series of scales s1, .",
+    "split": "validation",
+    "hierarchy_path": [
+      "Anchor Boxes",
+      "Generating Multiple Anchor Boxes"
+    ]
+  },
+  {
+    "question_id": "stair_q_00355",
+    "question": "What role does Then anchor boxes play during computation or learning?",
+    "query": "What role does Then anchor boxes play during computation or learning?",
+    "target_section_id": "sec_0465_class_prediction_layer",
+    "target_section_title": "Class Prediction Layer",
+    "gold_section_id": "sec_0465_class_prediction_layer",
+    "gold_section_title": "Class Prediction Layer",
+    "chapter_title": "Model",
+    "source_pages": [
+      627
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "Then anchor boxes have q + 1 classes, where class 0 is background.",
+    "supporting_context": "Class Prediction Layer Let the number of object classes be q. Then anchor boxes have q + 1 classes, where class 0 is background. At some scale, suppose that the height and width of feature maps are h and w, respectively.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Model",
+      "Class Prediction Layer"
+    ]
+  },
+  {
+    "question_id": "stair_q_00359",
+    "question": "What role does only difference lies in the number of play during computation or learning?",
+    "query": "What role does only difference lies in the number of play during computation or learning?",
+    "target_section_id": "sec_0467_concatenating_predictions_for_multip",
+    "target_section_title": "Concatenating Predictions for Multiple Scales",
+    "gold_section_id": "sec_0467_concatenating_predictions_for_multip",
+    "gold_section_title": "Concatenating Predictions for Multiple Scales",
+    "chapter_title": "Model",
+    "source_pages": [
+      628
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "The only difference lies in the number of outputs for each anchor box: here we need to predict four offsets ratherthan q + 1 classes.",
+    "supporting_context": "The only difference lies in the number of outputs for each anchor box: here we need to predict four offsets ratherthan q + 1 classes. At different scales, the shapes of feature maps or the numbers of anchorboxes centered on the same unit may vary.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Model",
+      "Concatenating Predictions for Multiple Scales"
+    ]
+  },
+  {
+    "question_id": "stair_q_00367",
+    "question": "What trade-offs are associated with Train a linear regression model to?",
+    "query": "What trade-offs are associated with Train a linear regression model to?",
+    "target_section_id": "sec_0476_fast_r_cnn",
+    "target_section_title": "Fast R-CNN",
+    "gold_section_id": "sec_0476_fast_r_cnn",
+    "gold_section_title": "Fast R-CNN",
+    "chapter_title": "Region-based CNNs (R-CNNs)",
+    "source_pages": [
+      638,
+      639,
+      640
+    ],
+    "question_type": "comparison",
+    "gold_answer": "Train a linear regression model to predict the ground-truthbounding box.",
+    "supporting_context": "Take the extracted features and labeled bounding box of each region proposal asanexample. Train a linear regression model to predict the ground-truthbounding box. Although the R-CNN model uses pretrained CNNs to effectively extract image features, it is slow.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Region-based CNNs (R-CNNs)",
+      "Fast R-CNN"
+    ]
+  },
+  {
+    "question_id": "stair_q_00372",
+    "question": "What does shaded portions do?",
+    "query": "What does shaded portions do?",
+    "target_section_id": "sec_0485_padding_strides_and_multiple_channel",
+    "target_section_title": "Padding, Strides, and Multiple Channels",
+    "gold_section_id": "sec_0485_padding_strides_and_multiple_channel",
+    "gold_section_title": "Padding, Strides, and Multiple Channels",
+    "chapter_title": "Transposed Convolution",
+    "source_pages": [
+      651,
+      652
+    ],
+    "question_type": "factual",
+    "gold_answer": "The shaded portions are a portion of an intermediate tensor as well as the input and kernel tensor elements used for the computation.",
+    "supporting_context": "For example, when specifying the padding number on either side of the height and width as 1, the first and last rows and columns will be removed from the transposed convolution output. The shaded portions are a portion of an intermediate tensor as well as the input and kernel tensor elements used for the computation. Suppose that the input has ci channels, and that the transposed convolution assigns a kh × kw kernel tensor to each input channel.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Transposed Convolution",
+      "Padding, Strides, and Multiple Channels"
+    ]
+  },
+  {
+    "question_id": "stair_q_00384",
+    "question": "What is meant by word embedding?",
+    "query": "What is meant by word embedding?",
+    "target_section_id": "sec_0518_one_hot_vectors_are_a_bad_choice",
+    "target_section_title": "One-Hot Vectors Are a Bad Choice",
+    "gold_section_id": "sec_0518_one_hot_vectors_are_a_bad_choice",
+    "gold_section_title": "One-Hot Vectors Are a Bad Choice",
+    "chapter_title": "Word Embedding (word2vec)",
+    "source_pages": [
+      688
+    ],
+    "question_type": "definition",
+    "gold_answer": "The technique of mapping words to real vectors is called word embedding.",
+    "supporting_context": "Asthe name implies, word vectors are vectors used to represent words, and can also be considered as feature vectors or representations of words. The technique of mapping words to real vectors is called word embedding. In recent years, word embedding has gradually become the basic knowledge of natural language processing.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Word Embedding (word2vec)",
+      "One-Hot Vectors Are a Bad Choice"
+    ]
+  },
+  {
+    "question_id": "stair_q_00386",
+    "question": "Why is main reason important in this context?",
+    "query": "Why is main reason important in this context?",
+    "target_section_id": "sec_0518_one_hot_vectors_are_a_bad_choice",
+    "target_section_title": "One-Hot Vectors Are a Bad Choice",
+    "gold_section_id": "sec_0518_one_hot_vectors_are_a_bad_choice",
+    "gold_section_title": "One-Hot Vectors Are a Bad Choice",
+    "chapter_title": "Word Embedding (word2vec)",
+    "source_pages": [
+      688
+    ],
+    "question_type": "reasoning",
+    "gold_answer": "A main reason is that one-hot word vectors cannot accurately express the similarity between different words, suchasthe cosine similarity thatweoftenuse.",
+    "supporting_context": "Although one-hot word vectors are easy to construct, they are usually not a good choice. A main reason is that one-hot word vectors cannot accurately express the similarity between different words, suchasthe cosine similarity thatweoftenuse.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Word Embedding (word2vec)",
+      "One-Hot Vectors Are a Bad Choice"
+    ]
+  },
+  {
+    "question_id": "stair_q_00397",
+    "question": "How is one BERT input sequence structured or applied?",
+    "query": "How is one BERT input sequence structured or applied?",
+    "target_section_id": "sec_0547_input_representation",
+    "target_section_title": "Input Representation",
+    "gold_section_id": "sec_0547_input_representation",
+    "gold_section_title": "Input Representation",
+    "chapter_title": "Bidirectional Encoder Representations from Transformers (BERT)",
+    "source_pages": [
+      721,
+      722,
+      723
+    ],
+    "question_type": "factual",
+    "gold_answer": "For instance, one BERT input sequence may include either one text sequence ortwo text sequences.",
+    "supporting_context": "We will consistently distinguish the terminology \"BERT input sequence\" from other types of \"sequences\". For instance, one BERT input sequence may include either one text sequence ortwo text sequences. Common in the transformer encoder, positional embeddings are added at every position of the BERT input sequence.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Bidirectional Encoder Representations from Transformers (BERT)",
+      "Input Representation"
+    ]
+  },
+  {
+    "question_id": "stair_q_00413",
+    "question": "What specific behavior is exhibited by user and item latent factors?",
+    "query": "What specific behavior is exhibited by user and item latent factors?",
+    "target_section_id": "sec_0595_model_implementation",
+    "target_section_title": "Model Implementation",
+    "gold_section_id": "sec_0595_model_implementation",
+    "gold_section_title": "Model Implementation",
+    "chapter_title": "Matrix Factorization",
+    "source_pages": [
+      786
+    ],
+    "question_type": "factual",
+    "gold_answer": "The user and item latent factors can be created with the nn.Embedding.",
+    "supporting_context": "Intherest ofthissection, wewill explain the implementation of matrix factorization and train the model on the MovieLens dataset. The user and item latent factors can be created with the nn.Embedding. In the forward function, user and item ids are used to look up the embeddings.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Matrix Factorization",
+      "Model Implementation"
+    ]
+  },
+  {
+    "question_id": "stair_q_00428",
+    "question": "How does Thefollowing function function conceptually?",
+    "query": "How does Thefollowing function function conceptually?",
+    "target_section_id": "sec_0607_evaluator",
+    "target_section_title": "Evaluator",
+    "gold_section_id": "sec_0607_evaluator",
+    "gold_section_title": "Evaluator",
+    "chapter_title": "Neural Collaborative Filtering for Personalized Ranking",
+    "source_pages": [
+      798,
+      799
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "Thefollowing function calculates the hit counts and AUC for each user.",
+    "supporting_context": "Su is the candidate items of user u. Thefollowing function calculates the hit counts and AUC for each user.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Neural Collaborative Filtering for Personalized Ranking",
+      "Evaluator"
+    ]
+  },
+  {
+    "question_id": "stair_q_00435",
+    "question": "Why is Readers important in this context?",
+    "query": "Why is Readers important in this context?",
+    "target_section_id": "sec_0621_model_architectures",
+    "target_section_title": "Model Architectures",
+    "gold_section_id": "sec_0621_model_architectures",
+    "gold_section_title": "Model Architectures",
+    "chapter_title": "Deep Factorization Machines",
+    "source_pages": [
+      815
+    ],
+    "question_type": "reasoning",
+    "gold_answer": "Readers are referred to the last section for more details.",
+    "supporting_context": "The deep component is an MLP that is used to capture high-order feature interactions and nonlinearities. Readers are referred to the last section for more details.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Deep Factorization Machines",
+      "Model Architectures"
+    ]
+  },
+  {
+    "question_id": "stair_q_00452",
+    "question": "What does n-th derivative refer to?",
+    "query": "What does n-th derivative refer to?",
+    "target_section_id": "sec_0657_higher_order_derivatives",
+    "target_section_title": "Higher Order Derivatives",
+    "gold_section_id": "sec_0657_higher_order_derivatives",
+    "gold_section_title": "Higher Order Derivatives",
+    "chapter_title": "Rules of Calculus",
+    "source_pages": [
+      866,
+      867
+    ],
+    "question_type": "definition",
+    "gold_answer": "We may apply the derivative any number of times to obtain what is called the n-th derivative.",
+    "supporting_context": "We will call this the second derivative of f . We may apply the derivative any number of times to obtain what is called the n-th derivative. Below, wevisualize f (2)(x), f (1)(x),and f (x).",
+    "split": "validation",
+    "hierarchy_path": [
+      "Rules of Calculus",
+      "Higher Order Derivatives"
+    ]
+  },
+  {
+    "question_id": "stair_q_00456",
+    "question": "What key property holds for idea?",
+    "query": "What key property holds for idea?",
+    "target_section_id": "sec_0658_taylor_series",
+    "target_section_title": "Taylor Series",
+    "gold_section_id": "sec_0658_taylor_series",
+    "gold_section_title": "Taylor Series",
+    "chapter_title": "Rules of Calculus",
+    "source_pages": [
+      868,
+      869
+    ],
+    "question_type": "factual",
+    "gold_answer": "The idea will be to find adegree n polynomial that matches all the given derivatives at x0.",
+    "supporting_context": "The idea will be to find adegree n polynomial that matches all the given derivatives at x0. While we are not going to dive all the way into the error of the above approximations, it is worth mentioning the infinite limit.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Rules of Calculus",
+      "Taylor Series"
+    ]
+  },
+  {
+    "question_id": "stair_q_00458",
+    "question": "What motivates the design or use of building intuition?",
+    "query": "What motivates the design or use of building intuition?",
+    "target_section_id": "sec_0665_a_little_matrix_calculus",
+    "target_section_title": "A Little Matrix Calculus",
+    "gold_section_id": "sec_0665_a_little_matrix_calculus",
+    "gold_section_title": "A Little Matrix Calculus",
+    "chapter_title": "Multivariable Calculus",
+    "source_pages": [
+      881,
+      882,
+      883,
+      884
+    ],
+    "question_type": "reasoning",
+    "gold_answer": "To keep building intuition, let us try a computation that is a little harder.",
+    "supporting_context": "Multi variable Calculus 863 • Second, The final results are much cleaner than the intermediate process, and will always look similar to the single variable case. To keep building intuition, let us try a computation that is a little harder. Suppose that we have a columnvectorx, anda square matrix A andwe want to compute d dx (x⊤Ax).",
+    "split": "validation",
+    "hierarchy_path": [
+      "Multivariable Calculus",
+      "A Little Matrix Calculus"
+    ]
+  },
+  {
+    "question_id": "stair_q_00465",
+    "question": "What key property holds for Nothing?",
+    "query": "What key property holds for Nothing?",
+    "target_section_id": "sec_0672_from_discrete_to_continuous",
+    "target_section_title": "From Discrete to Continuous",
+    "gold_section_id": "sec_0672_from_discrete_to_continuous",
+    "gold_section_title": "From Discrete to Continuous",
+    "chapter_title": "Continuous Random Variables",
+    "source_pages": [
+      895,
+      896
+    ],
+    "question_type": "factual",
+    "gold_answer": "Nothing is different there fundamentally, butitisthecase thatthevalue p will likely be different.",
+    "supporting_context": "We have been thinking about the point 2 the entire time, but never thinking about other points. Nothing is different there fundamentally, butitisthecase thatthevalue p will likely be different. Let us visualize what such a function might look like.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Continuous Random Variables",
+      "From Discrete to Continuous"
+    ]
+  },
+  {
+    "question_id": "stair_q_00476",
+    "question": "What key property holds for Variances This?",
+    "query": "What key property holds for Variances This?",
+    "target_section_id": "sec_0676_variances",
+    "target_section_title": "Variances",
+    "gold_section_id": "sec_0676_variances",
+    "gold_section_title": "Variances",
+    "chapter_title": "Continuous Random Variables",
+    "source_pages": [
+      900
+    ],
+    "question_type": "factual",
+    "gold_answer": "Variances This leads us to consider the variance of a random variable.",
+    "supporting_context": "Thesecond one has a much larger degree of fluctuation, and thus represents a much larger risk. Variances This leads us to consider the variance of a random variable. Let us look at our example where X isthe random variablewhich takes thevalue a − 2 withprobability p, a + 2 withprobability p and a withprobability 1 − 2p.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Continuous Random Variables",
+      "Variances"
+    ]
+  },
+  {
+    "question_id": "stair_q_00479",
+    "question": "What key property holds for it interpretable?",
+    "query": "What key property holds for it interpretable?",
+    "target_section_id": "sec_0677_standard_deviations",
+    "target_section_title": "Standard Deviations",
+    "gold_section_id": "sec_0677_standard_deviations",
+    "gold_section_title": "Standard Deviations",
+    "chapter_title": "Continuous Random Variables",
+    "source_pages": [
+      901,
+      902
+    ],
+    "question_type": "factual",
+    "gold_answer": "To make it interpretable, we will need to return to our original units.",
+    "supporting_context": "Thismeansthat the variance itself is not comparable to the original measurements. To make it interpretable, we will need to return to our original units. If we are dealing with units of stars for our review example, σX is again in units of stars.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Continuous Random Variables",
+      "Standard Deviations"
+    ]
+  },
+  {
+    "question_id": "stair_q_00484",
+    "question": "What key property holds for Nearby pixels tend to?",
+    "query": "What key property holds for Nearby pixels tend to?",
+    "target_section_id": "sec_0679_joint_density_functions",
+    "target_section_title": "Joint Density Functions",
+    "gold_section_id": "sec_0679_joint_density_functions",
+    "gold_section_title": "Joint Density Functions",
+    "chapter_title": "Continuous Random Variables",
+    "source_pages": [
+      906
+    ],
+    "question_type": "factual",
+    "gold_answer": "Nearby pixels tend to have similar color, and nearby times tend to have similarprices.",
+    "supporting_context": "Joint Density Functions The above work all assumes we are working with a single real valued random variable. Nearby pixels tend to have similar color, and nearby times tend to have similarprices. We need to develop the mathematical language to handle these correlated continuous random variables.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Continuous Random Variables",
+      "Joint Density Functions"
+    ]
+  },
+  {
+    "question_id": "stair_q_00490",
+    "question": "Why is Sufficient cleverness in grouping terms important in this context?",
+    "query": "Why is Sufficient cleverness in grouping terms important in this context?",
+    "target_section_id": "sec_0685_maximum_likelihood_for_continuous_va",
+    "target_section_title": "Maximum Likelihood for Continuous Variables",
+    "gold_section_id": "sec_0685_maximum_likelihood_for_continuous_va",
+    "gold_section_title": "Maximum Likelihood for Continuous Variables",
+    "chapter_title": "Maximum Likelihood",
+    "source_pages": [
+      916,
+      917
+    ],
+    "question_type": "reasoning",
+    "gold_answer": "Sufficient cleverness in grouping terms will reduce this to linear time, but it requires some thought.",
+    "supporting_context": "Sufficient cleverness in grouping terms will reduce this to linear time, but it requires some thought. Notice that this is nothing more than the average −logprobability, and thus if we take our negative log-likelihood and divide by the numberof data examples, we get a relative of entropy known as cross-entropy.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Maximum Likelihood",
+      "Maximum Likelihood for Continuous Variables"
+    ]
+  },
+  {
+    "question_id": "stair_q_00496",
+    "question": "What key property holds for the dataset?",
+    "query": "What key property holds for the dataset?",
+    "target_section_id": "sec_0693_optical_character_recognition",
+    "target_section_title": "Optical Character Recognition",
+    "gold_section_id": "sec_0693_optical_character_recognition",
+    "gold_section_title": "Optical Character Recognition",
+    "chapter_title": "Naive Bayes",
+    "source_pages": [
+      933
+    ],
+    "question_type": "factual",
+    "gold_answer": "In addition, the dataset represents each pixel by an unsigned 8-bit integer.",
+    "supporting_context": "We use a customized transformation to remove the last channel dimension. In addition, the dataset represents each pixel by an unsigned 8-bit integer. We quantize them into binary features to simplify the problem.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Naive Bayes",
+      "Optical Character Recognition"
+    ]
+  },
+  {
+    "question_id": "stair_q_00504",
+    "question": "What is the core mechanism behind two groups?",
+    "query": "What is the core mechanism behind two groups?",
+    "target_section_id": "sec_0702_statistical_significance",
+    "target_section_title": "Statistical Significance",
+    "gold_section_id": "sec_0702_statistical_significance",
+    "gold_section_title": "Statistical Significance",
+    "chapter_title": "Conducting Hypothesis Tests",
+    "source_pages": [
+      944
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "The two groups are commonly referred to as the test group and the control group.",
+    "supporting_context": "The two groups are commonly referred to as the test group and the control group. Then, you can collect their performance and compare the results.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Conducting Hypothesis Tests",
+      "Statistical Significance"
+    ]
+  },
+  {
+    "question_id": "stair_q_00509",
+    "question": "What trade-offs are associated with Thegoal of defining such a statistic?",
+    "query": "What trade-offs are associated with Thegoal of defining such a statistic?",
+    "target_section_id": "sec_0704_test_statistic",
+    "target_section_title": "Test Statistic",
+    "gold_section_id": "sec_0704_test_statistic",
+    "gold_section_title": "Test Statistic",
+    "chapter_title": "Conducting Hypothesis Tests",
+    "source_pages": [
+      946
+    ],
+    "question_type": "comparison",
+    "gold_answer": "Thegoal of defining such a statistic is that it should allow us to distinguish between different distributions and conduct our hypothesis test.",
+    "supporting_context": "Thegoal of defining such a statistic is that it should allow us to distinguish between different distributions and conduct our hypothesis test. Thinking back to our chemist example, if we wish to show that one population performs better than the other, it could be reasonable to take the mean as the test statistic.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Conducting Hypothesis Tests",
+      "Test Statistic"
+    ]
+  },
+  {
+    "question_id": "stair_q_00515",
+    "question": "What role does Different choices of test statistic play during computation or learning?",
+    "query": "What role does Different choices of test statistic play during computation or learning?",
+    "target_section_id": "sec_0705_p_value",
+    "target_section_title": "p-value",
+    "gold_section_id": "sec_0705_p_value",
+    "gold_section_title": "p-value",
+    "chapter_title": "Conducting Hypothesis Tests",
+    "source_pages": [
+      946
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "Different choices of test statistic can lead to statistical test with drastically different statistical power.",
+    "supporting_context": "Thinking back to our chemist example, if we wish to show that one population performs better than the other, it could be reasonable to take the mean as the test statistic. Different choices of test statistic can lead to statistical test with drastically different statistical power. Often, T (X) (the distribution of the test statistic under our null hypothesis) will follow, at least approximately, a common probability distribution suchas a normal distribution when considered under the null hypothesis.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Conducting Hypothesis Tests",
+      "p-value"
+    ]
+  },
+  {
+    "question_id": "stair_q_00519",
+    "question": "What motivates the design or use of Different choices of test statistic?",
+    "query": "What motivates the design or use of Different choices of test statistic?",
+    "target_section_id": "sec_0706_one_side_test_and_two_sided_test",
+    "target_section_title": "One-side Test and Two-sided Test",
+    "gold_section_id": "sec_0706_one_side_test_and_two_sided_test",
+    "gold_section_title": "One-side Test and Two-sided Test",
+    "chapter_title": "Conducting Hypothesis Tests",
+    "source_pages": [
+      946
+    ],
+    "question_type": "reasoning",
+    "gold_answer": "Different choices of test statistic can lead to statistical test with drastically different statistical power.",
+    "supporting_context": "Thinking back to our chemist example, if we wish to show that one population performs better than the other, it could be reasonable to take the mean as the test statistic. Different choices of test statistic can lead to statistical test with drastically different statistical power. Often, T (X) (the distribution of the test statistic under our null hypothesis) will follow, at least approximately, a common probability distribution suchas a normal distribution when considered under the null hypothesis.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Conducting Hypothesis Tests",
+      "One-side Test and Two-sided Test"
+    ]
+  },
+  {
+    "question_id": "stair_q_00522",
+    "question": "How does number of samples needed compare against alternative approaches?",
+    "query": "How does number of samples needed compare against alternative approaches?",
+    "target_section_id": "sec_0706_one_side_test_and_two_sided_test",
+    "target_section_title": "One-side Test and Two-sided Test",
+    "gold_section_id": "sec_0706_one_side_test_and_two_sided_test",
+    "gold_section_title": "One-side Test and Two-sided Test",
+    "chapter_title": "Conducting Hypothesis Tests",
+    "source_pages": [
+      946
+    ],
+    "question_type": "comparison",
+    "gold_answer": "The number of samples needed will depend on the statistical power, andthe expected effect size.",
+    "supporting_context": "Set the statistical significance level α anda statistical power(1 − β). The number of samples needed will depend on the statistical power, andthe expected effect size.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Conducting Hypothesis Tests",
+      "One-side Test and Two-sided Test"
+    ]
+  },
+  {
+    "question_id": "stair_q_00527",
+    "question": "What key property holds for number of samples needed?",
+    "query": "What key property holds for number of samples needed?",
+    "target_section_id": "sec_0707_general_steps_of_hypothesis_testing",
+    "target_section_title": "General Steps of Hypothesis Testing",
+    "gold_section_id": "sec_0707_general_steps_of_hypothesis_testing",
+    "gold_section_title": "General Steps of Hypothesis Testing",
+    "chapter_title": "Conducting Hypothesis Tests",
+    "source_pages": [
+      946
+    ],
+    "question_type": "factual",
+    "gold_answer": "The number of samples needed will depend on the statistical power, andthe expected effect size.",
+    "supporting_context": "Set the statistical significance level α anda statistical power(1 − β). The number of samples needed will depend on the statistical power, andthe expected effect size.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Conducting Hypothesis Tests",
+      "General Steps of Hypothesis Testing"
+    ]
+  },
+  {
+    "question_id": "stair_q_00529",
+    "question": "How does useful function conceptually?",
+    "query": "How does useful function conceptually?",
+    "target_section_id": "sec_0708_definition",
+    "target_section_title": "Definition",
+    "gold_section_id": "sec_0708_definition",
+    "gold_section_title": "Definition",
+    "chapter_title": "Constructing Confidence Intervals",
+    "source_pages": [
+      947
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "To be useful, a confidence interval should be as small as possible for a given degree of certainty.",
+    "supporting_context": "Rather, it would be far better if we could produce an interval that would contain the true parameter θ with high probability. To be useful, a confidence interval should be as small as possible for a given degree of certainty. Definition Mathematically, a confidence interval for the true parameter θ isaninterval Cn that computed from the sample data suchthat Pθ(Cn ∋ θ) ≥ 1 − α, ∀θ.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Constructing Confidence Intervals",
+      "Definition"
+    ]
+  },
+  {
+    "question_id": "stair_q_00532",
+    "question": "What motivates the design or use of values inside the confidence interval?",
+    "query": "What motivates the design or use of values inside the confidence interval?",
+    "target_section_id": "sec_0708_definition",
+    "target_section_title": "Definition",
+    "gold_section_id": "sec_0708_definition",
+    "gold_section_title": "Definition",
+    "chapter_title": "Constructing Confidence Intervals",
+    "source_pages": [
+      947
+    ],
+    "question_type": "reasoning",
+    "gold_answer": "The values inside the confidence interval are more likely tobe the true value than those outside theinterval.",
+    "supporting_context": "Anin-depth discussion of these points can be found in(). The values inside the confidence interval are more likely tobe the true value than those outside theinterval.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Constructing Confidence Intervals",
+      "Definition"
+    ]
+  },
+  {
+    "question_id": "stair_q_00537",
+    "question": "How does values inside the confidence interval compare against alternative approaches?",
+    "query": "How does values inside the confidence interval compare against alternative approaches?",
+    "target_section_id": "sec_0709_interpretation",
+    "target_section_title": "Interpretation",
+    "gold_section_id": "sec_0709_interpretation",
+    "gold_section_title": "Interpretation",
+    "chapter_title": "Constructing Confidence Intervals",
+    "source_pages": [
+      947
+    ],
+    "question_type": "comparison",
+    "gold_answer": "The values inside the confidence interval are more likely tobe the true value than those outside theinterval.",
+    "supporting_context": "Anin-depth discussion of these points can be found in(). The values inside the confidence interval are more likely tobe the true value than those outside theinterval.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Constructing Confidence Intervals",
+      "Interpretation"
+    ]
+  },
+  {
+    "question_id": "stair_q_00545",
+    "question": "How is above pro of structured or applied?",
+    "query": "How is above pro of structured or applied?",
+    "target_section_id": "sec_0727_cross_entropy_as_an_objective_functi",
+    "target_section_title": "Cross-Entropy as An Objective Function of Multi-class Classification",
+    "gold_section_id": "sec_0727_cross_entropy_as_an_objective_functi",
+    "gold_section_title": "Cross-Entropy as An Objective Function of Multi-class Classification",
+    "chapter_title": "Cross-Entropy",
+    "source_pages": [
+      962,
+      963,
+      964
+    ],
+    "question_type": "factual",
+    "gold_answer": "To test the above pro of, let us apply the built-inmeasure Negative Log Likelihood.",
+    "supporting_context": "To begin with, let us quickly introduce a k-class multinoulli distribution. To test the above pro of, let us apply the built-inmeasure Negative Log Likelihood. Show that the KL divergence D(p∥q) is nonnegative for all distributions p and q.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Cross-Entropy",
+      "Cross-Entropy as An Objective Function of Multi-class Classification"
+    ]
+  },
+  {
+    "question_id": "stair_q_00551",
+    "question": "Why is GPU performance important in this context?",
+    "query": "Why is GPU performance important in this context?",
+    "target_section_id": "sec_0746_selecting_gpus",
+    "target_section_title": "Selecting GPUs",
+    "gold_section_id": "sec_0746_selecting_gpus",
+    "gold_section_title": "Selecting GPUs",
+    "chapter_title": "Selecting Servers and GPUs",
+    "source_pages": [
+      985,
+      986,
+      987
+    ],
+    "question_type": "reasoning",
+    "gold_answer": "GPU performance is primarily a combination of thefollowing three parameters: 1.",
+    "supporting_context": "Each series offers several different models that provide different performance levels. GPU performance is primarily a combination of thefollowing three parameters: 1. If you are only interested in prediction, you can also use 8-bit integer.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Selecting Servers and GPUs",
+      "Selecting GPUs"
+    ]
+  },
+  {
+    "question_id": "stair_q_00557",
+    "question": "How does main difference work?",
+    "query": "How does main difference work?",
+    "target_section_id": "sec_0751_logging_in_to_github",
+    "target_section_title": "Logging in to GitHub",
+    "gold_section_id": "sec_0751_logging_in_to_github",
+    "gold_section_title": "Logging in to GitHub",
+    "chapter_title": "Submitting a Major Change",
+    "source_pages": [
+      990
+    ],
+    "question_type": "conceptual",
+    "gold_answer": "The main difference is that you are now downloading your own fork oftherepository.",
+    "supporting_context": "Fornow simply follow the instructions in Installation (page 9) to get started. The main difference is that you are now downloading your own fork oftherepository.",
+    "split": "validation",
+    "hierarchy_path": [
+      "Submitting a Major Change",
+      "Logging in to GitHub"
+    ]
+  }
+]

@@ -255,6 +255,26 @@ def test_rag_answer_generator_and_live_fastapi_http_endpoints() -> None:
     r_health = client.get("/api/health")
     assert r_health.status_code == 200
     assert r_health.json()["status"] == "ok"
+    assert r_health.json()["mode"] == "server"
+    assert r_health.json()["modelConnected"] is True
+
+    r_root = client.get("/")
+    assert r_root.status_code == 200
+    assert r_root.json()["status"] == "ok"
+
+    # Direct live server retrieval with zero Google Colab dependency
+    r_live_srv = client.post(
+        "/api/retrieve",
+        json={"question": "How does scaled dot-product attention compute weights?"},
+    )
+    assert r_live_srv.status_code == 200
+    srv_json = r_live_srv.json()
+    assert srv_json["mode"] == "server"
+    assert srv_json["isDemo"] is False
+    assert srv_json["resolutionStatus"] == "resolved"
+    assert srv_json["predictedSection"]
+    assert srv_json["groundedAnswer"] is not None
+    assert srv_json["groundedAnswer"]["citation"]
 
     r_stats = client.get("/api/project/stats")
     assert r_stats.status_code == 200

@@ -14,6 +14,7 @@ _DEFAULT_ORIGINS = [
     "http://127.0.0.1:5173",
     "http://localhost:4173",
     "http://127.0.0.1:4173",
+    "https://stair-v4-frontend.vercel.app",
     "https://frontend-six-gamma-6m2v9ikhn9.vercel.app",
 ]
 
@@ -40,6 +41,16 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(api_router)
+
+    @app.get("/")
+    def root_status() -> dict[str, str]:
+        return {
+            "service": "STAIR Live API",
+            "status": "ok",
+            "health": "/api/health",
+            "docs": "/docs",
+        }
+
     return app
 
 

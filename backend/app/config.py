@@ -37,9 +37,9 @@ class BackendSettings:
 
 
 def get_backend_settings() -> BackendSettings:
-    mode = os.getenv("STAIR_SERVICE_MODE", "mock").strip().lower()
-    if mode not in {"demo", "mock", "live"}:
-        mode = "mock"
+    mode = os.getenv("STAIR_SERVICE_MODE", "server").strip().lower()
+    if mode not in {"server", "demo", "mock", "live"}:
+        mode = "server"
 
     raw_timeout = os.getenv("STAIR_COLAB_TIMEOUT_SECONDS", "45").strip()
     try:

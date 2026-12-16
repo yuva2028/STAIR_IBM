@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 class ApiHealthResponse(BaseModel):
     status: Literal["ok", "offline"]
     service: str
-    mode: Literal["demo", "mock", "live"]
+    mode: Literal["server", "demo", "mock", "live"]
     modelConnected: bool
     colabConfigured: bool = False
     colabStatus: Literal["online", "offline", "unconfigured", "not_applicable"] = "not_applicable"
@@ -86,7 +86,7 @@ class ProjectStatsPayload(BaseModel):
 
 class RetrievalRequest(BaseModel):
     question: str = Field(..., min_length=1, description="Natural language textbook query")
-    mode: Optional[Literal["demo", "mock", "live"]] = None
+    mode: Optional[Literal["server", "demo", "mock", "live"]] = None
     topK: Optional[int] = Field(default=1, ge=1, le=5)
 
 
@@ -101,7 +101,7 @@ class GroundedAnswerPayload(BaseModel):
 
 class RetrievalResult(BaseModel):
     isDemo: bool
-    mode: Literal["demo", "mock", "live"]
+    mode: Literal["server", "demo", "mock", "live"]
     resolutionStatus: Literal["resolved", "failed"] = "resolved"
     demoNotice: str
     question: str

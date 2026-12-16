@@ -1,0 +1,17 @@
+{
+  "total_samples": 2912,
+  "train_samples": 1436,
+  "validation_samples": 738,
+  "test_samples": 738,
+  "titlefree_test_samples": 504,
+  "covered_leaf_sections": 775,
+  "train_titlefree_pct": 67.41,
+  "test_titlefree_pct": 68.29,
+  "question_types": {
+    "reasoning": 661,
+    "factual": 580,
+    "semantic_clue": 738,
+    "conceptual": 775,
+    "definition": 158
+  }
+}

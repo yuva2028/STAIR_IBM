@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -37,21 +37,22 @@ import type {
 
 interface PlaygroundPageProps {
   onNavigate: (page: NavPageId, queryContext?: string) => void;
-  initialQuestion?: string;
+  autoQuery?: { question: string; seq: number };
 }
 
-const HISTORY_STORAGE_KEY = 'stair_v3_playground_history';
+const HISTORY_STORAGE_KEY = 'stair_v5_playground_history';
 
 const PIPELINE_TRACE = [
-  'Building ToC + Hybrid RRF candidate shortlist',
-  'Generating 2-character alias prediction',
-  'Resolving alias against verified section registry',
-  'Synthesizing grounded answer with page citations',
+  'Building Hybrid BM25 + Dense RRF section shortlist',
+  'Scoring ToC leaf candidates across full corpus',
+  'Resolving exact section span & page citation',
+  'Synthesizing grounded answer directly from source',
 ];
 
-export function PlaygroundPage({ onNavigate, initialQuestion }: PlaygroundPageProps) {
+export function PlaygroundPage({ onNavigate, autoQuery }: PlaygroundPageProps) {
   const { settings, updateSettings } = useSettings();
-  const [question, setQuestion] = useState(initialQuestion ?? '');
+  const [question, setQuestion] = useState(autoQuery?.question ?? '');
+  const lastAutoSeqRef = useRef<number>(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<RetrievalResult | null>(null);
@@ -65,10 +66,13 @@ export function PlaygroundPage({ onNavigate, initialQuestion }: PlaygroundPagePr
   const [flatRagHits, setFlatRagHits] = useState<FlatRagHit[]>([]);
 
   useEffect(() => {
-    if (initialQuestion && initialQuestion.trim()) {
-      setQuestion(initialQuestion);
+    if (autoQuery && autoQuery.question.trim() && autoQuery.seq !== lastAutoSeqRef.current) {
+      lastAutoSeqRef.current = autoQuery.seq;
+      setQuestion(autoQuery.question);
+      void runRetrieval(autoQuery.question);
     }
-  }, [initialQuestion]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoQuery]);
   const [history, setHistory] = useState<QuestionHistoryItem[]>(() => {
     try {
       const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
@@ -251,7 +255,12 @@ export function PlaygroundPage({ onNavigate, initialQuestion }: PlaygroundPagePr
   };
 
   const modeBadge =
-    settings.apiMode === 'live'
+    settings.apiMode === 'server'
+      ? {
+          label: 'LIVE SERVER MODE',
+          cls: 'border-emerald-500/45 bg-emerald-500/15 text-emerald-300',
+        }
+      : settings.apiMode === 'live'
       ? {
           label: 'LIVE COLAB MODE',
           cls: 'border-[#22D3EE]/45 bg-[#22D3EE]/15 text-[#67E8F9]',
@@ -293,7 +302,7 @@ export function PlaygroundPage({ onNavigate, initialQuestion }: PlaygroundPagePr
             role="group"
             aria-label="Quick operating mode switch"
           >
-            {(['demo', 'mock', 'live'] as const).map((m) => {
+            {(['server', 'demo', 'mock', 'live'] as const).map((m) => {
               const active = settings.apiMode === m;
               return (
                 <button
@@ -302,7 +311,9 @@ export function PlaygroundPage({ onNavigate, initialQuestion }: PlaygroundPagePr
                   onClick={() => updateSettings({ apiMode: m })}
                   className={`cursor-pointer rounded-lg px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition-all ${
                     active
-                      ? m === 'live'
+                      ? m === 'server'
+                        ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40'
+                        : m === 'live'
                         ? 'bg-[#22D3EE]/20 text-[#67E8F9] ring-1 ring-[#22D3EE]/40'
                         : m === 'mock'
                         ? 'bg-[#8B5CF6]/25 text-[#DDD6FE] ring-1 ring-[#8B5CF6]/45'
@@ -310,7 +321,7 @@ export function PlaygroundPage({ onNavigate, initialQuestion }: PlaygroundPagePr
                       : 'text-[#94A3B8] hover:text-white'
                   }`}
                 >
-                  {m}
+                  {m === 'live' ? 'colab' : m}
                 </button>
               );
             })}
@@ -327,11 +338,15 @@ export function PlaygroundPage({ onNavigate, initialQuestion }: PlaygroundPagePr
             type="button"
             disabled={healthChecking}
             onClick={() => void refreshHealth()}
-            title="Check API & Colab model availability"
+            title="Check live server status"
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-[#CBD5E1] transition-colors hover:bg-white/[0.08] disabled:opacity-60"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${healthChecking ? 'animate-spin' : ''}`} />
-            {health?.modelConnected ? 'Colab Online' : 'Check Status'}
+            {health?.mode === 'server' && health?.modelConnected
+              ? 'Server Online'
+              : health?.modelConnected
+              ? 'Colab Online'
+              : 'Check Status'}
           </button>
         </div>
       </div>
@@ -339,9 +354,13 @@ export function PlaygroundPage({ onNavigate, initialQuestion }: PlaygroundPagePr
       {/* Mode & Runtime Availability Disclaimer Banner */}
       <div
         className={`flex flex-col justify-between gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center ${
-          settings.apiMode === 'live'
-            ? health?.modelConnected
+          settings.apiMode === 'server'
+            ? health?.status === 'ok'
               ? 'border-emerald-500/35 bg-emerald-500/[0.07]'
+              : 'border-rose-500/35 bg-rose-500/[0.07]'
+            : settings.apiMode === 'live'
+            ? health?.modelConnected
+              ? 'border-[#22D3EE]/35 bg-[#22D3EE]/[0.07]'
               : 'border-rose-500/35 bg-rose-500/[0.07]'
             : settings.apiMode === 'mock'
             ? 'border-[#8B5CF6]/35 bg-[#8B5CF6]/[0.07]'
@@ -351,9 +370,13 @@ export function PlaygroundPage({ onNavigate, initialQuestion }: PlaygroundPagePr
         <div className="flex items-start gap-3">
           <AlertCircle
             className={`mt-0.5 h-5 w-5 shrink-0 ${
-              settings.apiMode === 'live'
-                ? health?.modelConnected
+              settings.apiMode === 'server'
+                ? health?.status === 'ok'
                   ? 'text-emerald-300'
+                  : 'text-rose-300'
+                : settings.apiMode === 'live'
+                ? health?.modelConnected
+                  ? 'text-[#22D3EE]'
                   : 'text-rose-300'
                 : settings.apiMode === 'mock'
                 ? 'text-[#C4B5FD]'
@@ -361,6 +384,22 @@ export function PlaygroundPage({ onNavigate, initialQuestion }: PlaygroundPagePr
             }`}
           />
           <div className="text-xs leading-relaxed text-[#E2E8F0]">
+            {settings.apiMode === 'server' && (
+              <>
+                <span
+                  className={`font-bold ${
+                    health?.status === 'ok' ? 'text-emerald-200' : 'text-rose-200'
+                  }`}
+                >
+                  {health?.status === 'ok'
+                    ? `LIVE SERVER MODE — Direct STAIR Hybrid Retrieval (${settings.backendBaseUrl}).`
+                    : `LIVE SERVER MODE — Backend unreachable (${settings.backendBaseUrl}).`}
+                </span>{' '}
+                {health?.status === 'ok'
+                  ? 'Queries run live across all 777 reconstructed sections (or uploaded PDF) directly on the deployed server — zero Google Colab needed.'
+                  : health?.message ?? 'Check server URL in Settings or switch to Demo mode for offline preview.'}
+              </>
+            )}
             {settings.apiMode === 'demo' && (
               <>
                 <span className="font-bold text-amber-200">
@@ -593,7 +632,14 @@ export function PlaygroundPage({ onNavigate, initialQuestion }: PlaygroundPagePr
                       variant="demo"
                     />
                   ) : (
-                    <DemoBadge label="LIVE COLAB MODEL OUTPUT" variant="live" />
+                    <DemoBadge
+                      label={
+                        result.mode === 'server'
+                          ? 'LIVE SERVER OUTPUT (HYBRID RRF)'
+                          : 'LIVE COLAB MODEL OUTPUT'
+                      }
+                      variant="live"
+                    />
                   )}
                 </div>
 

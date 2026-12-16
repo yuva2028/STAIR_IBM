@@ -128,14 +128,16 @@ export function Sidebar({
                     {item.id === 'playground' ? (
                       <span
                         className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${
-                          settings.apiMode === 'live'
-                            ? 'bg-emerald-500/15 text-emerald-300'
+                          settings.apiMode === 'server'
+                            ? 'bg-emerald-500/20 text-emerald-300'
+                            : settings.apiMode === 'live'
+                            ? 'bg-[#22D3EE]/20 text-[#67E8F9]'
                             : settings.apiMode === 'mock'
                             ? 'bg-[#8B5CF6]/20 text-[#DDD6FE]'
                             : 'bg-amber-400/15 text-amber-200'
                         }`}
                       >
-                        {settings.apiMode}
+                        {settings.apiMode === 'server' ? 'live' : settings.apiMode}
                       </span>
                     ) : (
                       item.badge && (

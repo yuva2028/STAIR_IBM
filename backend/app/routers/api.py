@@ -26,7 +26,7 @@ router = APIRouter(prefix="/api", tags=["STAIR API"])
 
 @router.get("/health", response_model=ApiHealthResponse)
 def get_health(
-    mode: Optional[Literal["demo", "mock", "live"]] = Query(default=None),
+    mode: Optional[Literal["server", "demo", "mock", "live"]] = Query(default=None),
 ) -> ApiHealthResponse:
     service = get_stair_service(mode_override=mode)
     return service.health()

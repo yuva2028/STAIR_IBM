@@ -72,9 +72,10 @@ export function CommandPalette({ open, onClose, onNavigate, leaves }: CommandPal
     });
 
     const quickActions: PaletteItem[] = [
+      modeAction('server', 'LIVE SERVER Mode (Self-Hosted)'),
       modeAction('mock', 'MOCK BACKEND Mode'),
       modeAction('demo', 'DEMO Mode'),
-      modeAction('live', 'LIVE COLAB Mode'),
+      modeAction('live', 'LIVE COLAB Mode (Optional)'),
       {
         id: 'ask-deriv',
         group: 'Quick Actions',

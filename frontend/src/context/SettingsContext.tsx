@@ -1,12 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { ApiMode, AppSettings } from '../types/stair';
 
-const STORAGE_KEY = 'stair_v3_dashboard_settings';
+const STORAGE_KEY = 'stair_v5_dashboard_settings';
 
 const ENV_BACKEND_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim().replace(/\/+$/, '');
 
 const DEFAULT_SETTINGS: AppSettings = {
-  apiMode: 'demo',
+  apiMode: 'server',
   backendBaseUrl: ENV_BACKEND_URL || 'http://localhost:8000',
   showAliases: true,
   simulateLatency: true,
@@ -14,9 +14,9 @@ const DEFAULT_SETTINGS: AppSettings = {
 };
 
 function normalizeApiMode(raw: unknown): ApiMode {
-  if (raw === 'demo' || raw === 'mock' || raw === 'live') return raw;
-  if (raw === 'fastapi') return 'live';
-  return 'demo';
+  if (raw === 'server' || raw === 'demo' || raw === 'mock' || raw === 'live') return raw;
+  if (raw === 'fastapi') return 'server';
+  return 'server';
 }
 
 interface SettingsContextValue {

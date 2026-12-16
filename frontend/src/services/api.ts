@@ -106,7 +106,7 @@ export const stairApi = {
       };
     }
 
-    const modeQuery = settings.apiMode === 'live' ? 'live' : 'mock';
+    const modeQuery = settings.apiMode;
     return requestJson<ApiHealthResponse>(
       buildUrl(settings.backendBaseUrl, `/api/health?mode=${modeQuery}`)
     );

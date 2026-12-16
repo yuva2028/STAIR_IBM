@@ -35,7 +35,7 @@ import { stairApi } from '../services/api';
 import type { ApiHealthResponse, KnowledgeDataset, NavPageId, ProjectStatsPayload } from '../types/stair';
 
 interface OverviewPageProps {
-  onNavigate: (page: NavPageId) => void;
+  onNavigate: (page: NavPageId, queryContext?: string) => void;
 }
 
 const STAT_ICONS = {
@@ -66,6 +66,7 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedStageId, setSelectedStageId] = useState<string>('qwen-lora');
+  const [heroQuestion, setHeroQuestion] = useState('');
 
   const loadStats = useCallback(async () => {
     setLoading(true);
@@ -152,8 +153,37 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
               Intelligent Textbook Retrieval
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#94A3B8] sm:text-base">
-              Structure-aware AI retrieval combining boundary-cleaned ToC hierarchies, BM25 + dense RRF shortlisting, and Qwen2.5 LoRA alias resolution.
+              Structure-aware AI retrieval combining boundary-cleaned ToC hierarchies, BM25 + dense RRF shortlisting, and instant server-side grounded answers without Google Colab dependencies.
             </p>
+
+            {/* Direct Quick Answer Search Bar */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (heroQuestion.trim()) {
+                  onNavigate('playground', heroQuestion.trim());
+                } else {
+                  onNavigate('playground');
+                }
+              }}
+              className="mt-4 flex flex-col gap-2 sm:flex-row"
+            >
+              <input
+                type="search"
+                value={heroQuestion}
+                onChange={(e) => setHeroQuestion(e.target.value)}
+                placeholder="Ask any question directly (e.g., Explain scaled dot-product attention)..."
+                aria-label="Ask STAIR live directly from overview"
+                className="flex-1 rounded-xl border border-white/[0.14] bg-[#080B16]/85 px-4 py-2.5 text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#22D3EE]/60 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#22D3EE] to-[#3B82F6] px-4 py-2.5 text-xs font-bold text-[#080B16] shadow-glow-accent transition-opacity hover:opacity-95 sm:text-sm"
+              >
+                <Sparkles className="h-4 w-4" />
+                Retrieve Live Answer
+              </button>
+            </form>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -214,10 +244,12 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
                 {settings.apiMode === 'demo'
                   ? 'DEMO MODE'
                   : health?.status === 'ok'
-                  ? settings.apiMode === 'live'
+                  ? settings.apiMode === 'server'
+                    ? 'LIVE SERVER MODE'
+                    : settings.apiMode === 'live'
                     ? 'LIVE COLAB MODE'
                     : 'MOCK BACKEND MODE'
-                  : 'FastAPI Unreachable'}
+                  : 'Server Unreachable'}
               </p>
               <p className="truncate text-[11px] text-[#94A3B8]">
                 {settings.apiMode === 'demo'
@@ -266,21 +298,25 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
             </div>
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
-                Model Availability
+                Retrieval Engine
               </p>
               <p className="truncate text-sm font-bold text-[#F8FAFC]">
-                {health?.modelConnected
+                {health?.mode === 'server' && health?.modelConnected
+                  ? 'Live Hybrid RRF Active'
+                  : health?.modelConnected
                   ? 'Live Qwen2.5 LoRA Connected'
+                  : settings.apiMode === 'server'
+                  ? 'Live Server Connecting'
                   : settings.apiMode === 'live'
                   ? health?.colabStatus === 'unconfigured'
                     ? 'Colab URL Unconfigured'
                     : 'Colab Runtime Disconnected'
-                  : 'Offline · Checkpoint Archived'}
+                  : 'Offline · Local Archive'}
               </p>
               <p className="truncate text-[11px] text-[#94A3B8]">
                 {health?.modelConnected
-                  ? `Colab ${health.precision ?? 'FP16'} adapter active`
-                  : health?.message ?? 'Colab T4 adapter not attached'}
+                  ? health.message
+                  : health?.message ?? 'Ready for direct server retrieval'}
               </p>
             </div>
           </div>
@@ -291,7 +327,7 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
                 : 'border-amber-400/35 bg-amber-400/10 text-amber-200'
             }`}
           >
-            {health?.modelConnected ? 'LIVE' : settings.apiMode === 'mock' ? 'MOCK' : 'DEMO'}
+            {health?.modelConnected ? 'LIVE' : settings.apiMode === 'mock' ? 'MOCK' : settings.apiMode === 'server' ? 'SERVER' : 'DEMO'}
           </span>
         </GlassCard>
 
