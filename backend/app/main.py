@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import os
+import threading
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import corpus_manager
 from app.routers.api import router as api_router
 
 _DEFAULT_ORIGINS = [
@@ -24,11 +27,24 @@ def _get_allowed_origins() -> list[str]:
     return list(dict.fromkeys([*_DEFAULT_ORIGINS, *extra]))
 
 
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    def _warmup() -> None:
+        try:
+            corpus_manager.get_active_hybrid_and_flat_indices()
+        except Exception:
+            pass
+
+    threading.Thread(target=_warmup, daemon=True).start()
+    yield
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
         title="STAIR API",
         description="Structure-Aware Intelligent Retrieval System backend service",
         version="5.0.0",
+        lifespan=_lifespan,
     )
 
     app.add_middleware(

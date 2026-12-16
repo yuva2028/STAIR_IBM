@@ -160,7 +160,9 @@ export const stairApi = {
         method: 'POST',
         body: JSON.stringify(body),
       },
-      settings.apiMode === 'live' ? INFERENCE_TIMEOUT_MS : DEFAULT_TIMEOUT_MS
+      settings.apiMode === 'live' || settings.apiMode === 'server'
+        ? INFERENCE_TIMEOUT_MS
+        : DEFAULT_TIMEOUT_MS
     );
   },
 
@@ -308,7 +310,9 @@ export const stairApi = {
         method: 'POST',
         body: JSON.stringify({ ...payload, mode: settings.apiMode }),
       },
-      settings.apiMode === 'live' ? INFERENCE_TIMEOUT_MS : DEFAULT_TIMEOUT_MS
+      settings.apiMode === 'live' || settings.apiMode === 'server'
+        ? INFERENCE_TIMEOUT_MS
+        : DEFAULT_TIMEOUT_MS
     );
   },
 
